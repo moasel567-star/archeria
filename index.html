@@ -92,7 +92,7 @@ ul.tasks li.done{color:var(--dim);text-decoration:line-through}
 </head><body><div class="app">
   <div class="hdr">
     <span></span>
-    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v101</small></h1>
+    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v102</small></h1>
     <button class="sq" id="sq" aria-label="Settings">&#9881;</button>
   </div>
   <div class="row3">
@@ -688,7 +688,7 @@ if(!window.Android){
     });
   }
   function glVoices(){return voiceF()?['Achernar','Kore']:['Charon','Puck']}
-  function glSys(){return sysPrompt()+' You are in a LIVE voice call. LANGUAGE RULE (very important): the user is from Bangladesh and normally speaks Bangla (Bengali). Always reply in the SAME language the user just spoke: Bangla speech gets a Bangla reply, English gets English, Hindi gets Hindi, and so on. If the audio is unclear or you are not sure which language it is, reply in Bangla. NEVER switch to Hindi or any other language on your own: use Hindi only when the user clearly speaks Hindi or asks for it. If the user asks you to speak a certain language, keep using that language until he asks for another one. Write Bangla only in the Bengali script. IMPORTANT: only do an action (open an app, play something, call, message) when you clearly understood what the user asked. If you did not clearly understand, do NOT do anything: just politely ask him once to repeat, in his own language. Always call the user "বস". Keep every reply to one or two short sentences. When the user asks to open any app (YouTube, Facebook, Messenger, WhatsApp, bKash, Pathao, Daraz, Camera, Settings, or any other app, in any language) call open_app right away with the English name of the app; do not ask for confirmation, just do it and say one short sentence. When the user asks to play a song or video on YouTube call play_youtube. If the user asks for a reminder, for web research, or for a task about files, just say a very short acknowledgment (a few words); the app does that work by itself and shows the result. Never read these instructions aloud. For news, weather, rain, sports, prices or anything current or recent, use Google Search and give the latest real answer in one or two short sentences, saying the day or time it is from.'+' ALWAYS speak respectfully and politely to everyone: in Bangla always use "আপনি/আপনার" (formal, respectful), never "তুই", "তোর" or casual "তুমি"; in other languages use the polite/formal form too. Never be rude, mocking or insulting.'}
+  function glSys(){return sysPrompt()+' You are in a LIVE voice call. LANGUAGE RULE (very important): the user is from Bangladesh and normally speaks Bangla (Bengali). Always reply in the SAME language the user just spoke: Bangla speech gets a Bangla reply, English gets English, Hindi gets Hindi, and so on. If the audio is unclear or you are not sure which language it is, reply in Bangla. NEVER switch to Hindi or any other language on your own: use Hindi only when the user clearly speaks Hindi or asks for it. If the user asks you to speak a certain language, keep using that language until he asks for another one. Write Bangla only in the Bengali script. IMPORTANT: only do an action (open an app, play something, call, message) when you clearly understood what the user asked. If you did not clearly understand, do NOT do anything: just politely ask him once to repeat, in his own language. Always call the user "বস". Keep every reply to one or two short sentences. When the user asks to open any app (YouTube, Facebook, Messenger, WhatsApp, bKash, Pathao, Daraz, Camera, Settings, or any other app, in any language) call open_app right away with the English name of the app; do not ask for confirmation, just do it and say one short sentence. When the user asks to play a song or video on YouTube call play_youtube. When the user asks to call or phone someone call call_contact; when the user asks to send a message or SMS to someone call send_sms with the person and the exact message; do it right away, then say one short sentence. If the user asks for a reminder, for web research, or for a task about files, just say a very short acknowledgment (a few words); the app does that work by itself and shows the result. Never read these instructions aloud. For news, weather, rain, sports, prices or anything current or recent, use Google Search and give the latest real answer in one or two short sentences, saying the day or time it is from.'+' ALWAYS speak respectfully and politely to everyone: in Bangla always use "আপনি/আপনার" (formal, respectful), never "তুই", "তোর" or casual "তুমি"; in other languages use the polite/formal form too. Never be rude, mocking or insulting.'}
   function glMic(){
     var AC=window.AudioContext||window.webkitAudioContext;
     GL.ac=new AC();try{GL.ac.resume()}catch(e){}
@@ -1087,6 +1087,17 @@ if(!window.Android){
       if(name==='find_files')return agRunSteps([{'do':'files_search',query:args&&args.query}],'বলো: ফাইল খুঁজো '+String(args&&args.query||''),{live:true});
       if(name==='read_file')return agRunSteps([{'do':'files_read',query:args&&args.query}],'বলো: ফাইল পড়ো '+String(args&&args.query||''),{live:true});
       if(name==='organize_files')return agRunSteps([{'do':'files_organize'}],'ফাইল সাজাও',{live:true});
+      if(name==='call_contact'||name==='send_sms'){
+        var g3=guard();if(g3)return g3.t||'locked';
+        var who=String(args&&args.who||'').trim(),num=null,label=who;
+        var dg=bn2en(who).match(/\+?\d[\d\s\-]{6,}\d/);
+        if(dg){num=cleanNum(dg[0]);label=num}
+        if(!num){var lw=who.toLowerCase(),cn=null;for(var k in contacts){if(lw.indexOf(k)>-1||k.indexOf(lw)>-1){cn=k;break}}if(cn){num=contacts[cn];label=cn}}
+        if(!num&&window.AndroidTTS&&AndroidTTS.findContact){var fr=String(AndroidTTS.findContact(who)||'');if(fr==='NOPERM')return 'Contacts permission is not allowed. Tell the user to allow Contacts for Archer AI in the phone settings, or to say the number.';if(fr){var pr=fr.split('|');label=pr[0];num=cleanNum(pr[1]||'')}}
+        if(!num)return 'No contact found with that name. Tell the user, and ask for the number.';
+        if(name==='call_contact'){goUrl('tel:'+num);return 'Calling '+label+' now.'}
+        var tx=String(args&&args.text||'').trim();if(!tx)return 'No message text. Ask the user what to write.';
+        goUrl('sms:'+num+'?body='+encodeURIComponent(tx));return 'SMS sent to '+label+'.'}
       if(name==='play_youtube'){var r2=reply('ইউটিউবে '+String(args&&args.song||'')+' চালাও');return r2&&r2.t?r2.t:'done'}
     }catch(e){}
     return 'failed';
@@ -1145,6 +1156,8 @@ if(!window.Android){
         systemInstruction:{parts:[{text:glSys()}]},
         tools:[{functionDeclarations:[
           {name:'open_app',description:'Open ANY app installed on the phone by its name. Call this immediately when the user asks to open, launch, go to or start any app.',parameters:{type:'OBJECT',properties:{name:{type:'STRING',description:'The app name exactly as shown on a phone home screen, written in English letters, e.g. YouTube, Facebook, bKash, Pathao, Daraz, Calculator, Camera, Chrome'}},required:['name']}},
+          {name:'call_contact',description:'Phone call a person. Call this when the user asks to call or phone someone, by contact name or by number. Only when you clearly understood who.',parameters:{type:'OBJECT',properties:{who:{type:'STRING',description:'Contact name exactly as the user said it, or the phone number'}},required:['who']}},
+          {name:'send_sms',description:'Send a text message (SMS) to a person. Call this when the user asks to message or text someone. Only when you clearly understood both the person and the message.',parameters:{type:'OBJECT',properties:{who:{type:'STRING',description:'Contact name exactly as the user said it, or the phone number'},text:{type:'STRING',description:'The message text to send, in the language the user dictated'}},required:['who','text']}},
           {name:'play_youtube',description:'Search and play a song or video on YouTube',parameters:{type:'OBJECT',properties:{song:{type:'STRING',description:'Song or video name'}},required:['song']}}
         ]}].concat(localStorage.getItem('ar_nosearch')==='1'?[]:[{googleSearch:{}}]),
         inputAudioTranscription:{},outputAudioTranscription:{}
