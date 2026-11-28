@@ -92,7 +92,7 @@ ul.tasks li.done{color:var(--dim);text-decoration:line-through}
 </head><body><div class="app">
   <div class="hdr">
     <span></span>
-    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v105</small></h1>
+    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v106</small></h1>
     <button class="sq" id="sq" aria-label="Settings">&#9881;</button>
   </div>
   <div class="row3">
@@ -521,6 +521,7 @@ if(!window.Android){
   function reply(q){
     var s=q.toLowerCase();
     var oc=ownerCmd(q);if(oc)return oc;
+    if(/কণ্ঠ তালিকা|voice list/i.test(q)&&window.AndroidTTS&&AndroidTTS.voiceNames)return{t:'বাংলা কণ্ঠ: '+AndroidTTS.voiceNames()};
     var pc=phoneCmd(q,s);if(pc)return pc;
     var agm=agentMatch(q,s);if(agm)return agm;
     if(window.AndroidTTS){
