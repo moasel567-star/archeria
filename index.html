@@ -92,7 +92,7 @@ ul.tasks li.done{color:var(--dim);text-decoration:line-through}
 </head><body><div class="app">
   <div class="hdr">
     <span></span>
-    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v104</small></h1>
+    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v105</small></h1>
     <button class="sq" id="sq" aria-label="Settings">&#9881;</button>
   </div>
   <div class="row3">
@@ -503,7 +503,7 @@ if(!window.Android){
     Android.ask(++nid,p,sysPrompt(),'[]','');
   }
 
-  function goUrl(u){try{goQuiet()}catch(e){}try{if(window.AndroidTTS&&AndroidTTS.openUrl)AndroidTTS.openUrl(u);else location.href=u}catch(e){}}
+  function goUrl(u){try{prepBg()}catch(e){}try{if(window.AndroidTTS&&AndroidTTS.openUrl)AndroidTTS.openUrl(u);else location.href=u}catch(e){}}
   function appByName(s){
     var t=s.replace(/[\s\-_.]/g,'');
     for(var i=0;i<APPS.length;i++)for(var j=0;j<APPS[i].k.length;j++){
@@ -1549,7 +1549,7 @@ if(!window.Android){
   }
   document.addEventListener('visibilitychange',function(){
     try{
-      if(document.hidden){if(talk||GL.on)goQuiet();return}
+      if(document.hidden){if(talk||GL.on)prepBg();return}
       try{var tr=JSON.parse(localStorage.getItem('ar_dbg')||'[]');localStorage.removeItem('ar_dbg')}catch(e){}
       if(!window.__autoBg)return;
       window.__autoBg=false;
