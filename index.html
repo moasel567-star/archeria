@@ -92,7 +92,7 @@ ul.tasks li.done{color:var(--dim);text-decoration:line-through}
 </head><body><div class="app">
   <div class="hdr">
     <span></span>
-    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v110</small></h1>
+    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v112</small></h1>
     <button class="sq" id="sq" aria-label="Settings">&#9881;</button>
   </div>
   <div class="row3">
@@ -503,7 +503,43 @@ if(!window.Android){
     Android.ask(++nid,p,sysPrompt(),'[]','');
   }
 
-  function goUrl(u){try{if(!(GL.on&&!bgModeOn()))prepBg()}catch(e){}try{if(window.AndroidTTS&&AndroidTTS.openUrl)AndroidTTS.openUrl(u);else location.href=u}catch(e){}}
+  /* NATIVE LIVE: the app itself keeps talking to the Gemini model while another app is open */
+  function nlStart(){
+    try{
+      if(!window.AndroidTTS||!AndroidTTS.nativeLiveStart||!GL.lastSetup)return false;
+      var st=JSON.parse(GL.lastSetup),si=st.setup.systemInstruction.parts[0];
+      si.text+=' IMPORTANT NOW: the user has opened another app (YouTube, WhatsApp or another), and a movie, video or song may be playing, so you may hear dialogue or music that is NOT meant for you. Answer ONLY when someone clearly speaks to you and says "আর্চার" (Archer) in the sentence, for example "আর্চার পরের গান চালাও". For everything else stay completely silent. When you do answer, use one short sentence.';
+      window.__nlOn=true;
+      AndroidTTS.nativeLiveStart(glKey(),JSON.stringify(st));
+      return true;
+    }catch(e){window.__nlOn=false;return false}
+  }
+  function nlStop(){try{if(window.__nlOn){window.__nlOn=false;AndroidTTS.nativeLiveStop()}}catch(e){}}
+  function nlGo(){
+    try{
+      if(window.__nlOn)return true;
+      if(!(GL.on&&!bgModeOn()&&window.AndroidTTS&&AndroidTTS.hasNativeLive&&GL.lastSetup))return false;
+      window.__wasLive=true;window.__autoBg=true;
+      try{glStop()}catch(e){}
+      return nlStart();
+    }catch(e){return false}
+  }
+  window.__ntool=function(id,name,argsJson){
+    var a={};try{a=JSON.parse(argsJson)}catch(e){}
+    Promise.race([Promise.resolve(glRun(name,a)),new Promise(function(r){setTimeout(function(){r('এই কাজে অনেক সময় লাগছে, পরে আবার বলুন')},55000)})])
+      .catch(function(){return'failed'}).then(function(r){try{AndroidTTS.nativeToolResult(id,name,String(r))}catch(e){}});
+  };
+  window.__nlState=function(st){
+    try{
+      if(st==='ready'){window.__nlTries=0;return}
+      if((st==='fail'||st==='closed')&&window.__nlOn){
+        window.__nlTries=(window.__nlTries||0)+1;
+        if(window.__nlTries<=3&&document.hidden){setTimeout(function(){if(window.__nlOn&&document.hidden)nlStart()},1200)}
+        else window.__nlOn=false;
+      }
+    }catch(e){}
+  };
+  function goUrl(u){try{if(!nlGo()&&!(GL.on&&!bgModeOn()))prepBg()}catch(e){}try{if(window.AndroidTTS&&AndroidTTS.openUrl)AndroidTTS.openUrl(u);else location.href=u}catch(e){}}
   function appByName(s){
     var t=s.replace(/[\s\-_.]/g,'');
     for(var i=0;i<APPS.length;i++)for(var j=0;j<APPS[i].k.length;j++){
@@ -547,7 +583,7 @@ if(!window.Android){
     if(!window.Android&&/memory|মেমরি/.test(s))return{t:mem.length?'আমার মনে আছে: '+mem.join('; '):'এখনো কিছু সেভ করা নেই। "remember ..." বলুন।'};
     return null;
   }
-  function speak(t){try{dbg('speak '+String(t).slice(0,25));window.__lastSpoken=String(t);window.__lastSpokeT=Date.now();t=String(t).replace(/(^|[^\u0980-\u09FF])বস(?![\u0980-\u09FF])/g,'$1'+bossWord());if(!aiOn){relisten(400);return}if(window.Android){window.__aiSpeaking=true;try{vad.spT=Date.now();vad.echo=0;vad.bargeN=0;vad.spPre=[]}catch(e){}Android.speak(t);speed=3;$('spk').innerHTML='&bull; SPEAKING &bull;';setTimeout(function(){speed=1;if(!(talk&&vad&&vad.on))$('spk').innerHTML='&bull; READY &bull;'},2500);return}if(!window.speechSynthesis)return;var u=new SpeechSynthesisUtterance(t);speechSynthesis.cancel();speechSynthesis.speak(u);speed=3;$('spk').innerHTML='&bull; SPEAKING &bull;';setTimeout(function(){speed=1;if(!(talk&&vad&&vad.on))$('spk').innerHTML='&bull; READY &bull;'},2000)}catch(e){}}
+  function speak(t){try{dbg('speak '+String(t).slice(0,25));window.__lastSpoken=String(t);window.__lastSpokeT=Date.now();t=String(t).replace(/(^|[^\u0980-\u09FF])বস(?![\u0980-\u09FF])/g,'$1'+bossWord());if(!aiOn){relisten(400);return}if(window.Android&&(window.__autoBg||document.hidden)){window.__aiSpeaking=false;try{speed=1}catch(e9){}relisten(400);return}if(window.Android){window.__aiSpeaking=true;try{vad.spT=Date.now();vad.echo=0;vad.bargeN=0;vad.spPre=[]}catch(e){}Android.speak(t);speed=3;$('spk').innerHTML='&bull; SPEAKING &bull;';setTimeout(function(){speed=1;if(!(talk&&vad&&vad.on))$('spk').innerHTML='&bull; READY &bull;'},2500);return}if(!window.speechSynthesis)return;var u=new SpeechSynthesisUtterance(t);speechSynthesis.cancel();speechSynthesis.speak(u);speed=3;$('spk').innerHTML='&bull; SPEAKING &bull;';setTimeout(function(){speed=1;if(!(talk&&vad&&vad.on))$('spk').innerHTML='&bull; READY &bull;'},2000)}catch(e){}}
   var hist=[],nid=0,lastQ='';
   function ask(q){
     if(!q)return; say('me',q);
@@ -1171,6 +1207,7 @@ if(!window.Android){
         setup.setup.realtimeInputConfig={automaticActivityDetection:{startOfSpeechSensitivity:'START_SENSITIVITY_LOW',endOfSpeechSensitivity:'END_SENSITIVITY_HIGH',prefixPaddingMs:100,silenceDurationMs:280}};
         setup.setup.generationConfig.thinkingConfig={thinkingBudget:0};
       }
+      try{GL.lastSetup=JSON.stringify(setup)}catch(e7){}
       ws.send(JSON.stringify(setup));
     };
     ws.onmessage=function(ev){if(GL.ws!==ws)return;if(typeof ev.data==='string')glMsg(ev.data);else if(ev.data&&ev.data.text)ev.data.text().then(glMsg);else try{glMsg(new TextDecoder().decode(ev.data))}catch(e){}};
@@ -1553,6 +1590,7 @@ if(!window.Android){
   document.addEventListener('visibilitychange',function(){
     try{
       if(document.hidden){
+        if(window.__nlOn)return;
         if(GL.on&&!bgModeOn()){
           /* try to keep the good LIVE model running while another app is open; if the phone cuts the mic, fall back to the old background listening */
           window.__liveBg=true;GL.lastFrame=GL.lastFrame||0;
@@ -1569,6 +1607,7 @@ if(!window.Android){
           return}
         if(talk||GL.on)prepBg();return}
       try{var tr=JSON.parse(localStorage.getItem('ar_dbg')||'[]');localStorage.removeItem('ar_dbg')}catch(e){}
+      if(window.__nlOn){nlStop()}
       if(window.__liveBg){window.__liveBg=false;clearInterval(window.__liveBgT);
         try{if(GL.ready&&GL.ws&&GL.ws.readyState===1){GL.warm=true;setTimeout(function(){GL.warm=false},6000);GL.ws.send(JSON.stringify({realtimeInput:{text:'SYSTEM NOTE (do not answer aloud, reply with one silent word): the user is back in the Archer app. Talk normally again: answer everything the user says to you.'}}))}}catch(e4){}try{if(GL.ac&&GL.ac.state==='suspended')GL.ac.resume()}catch(e3){}}
       if(!window.__autoBg)return;
