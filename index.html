@@ -92,7 +92,7 @@ ul.tasks li.done{color:var(--dim);text-decoration:line-through}
 </head><body><div class="app">
   <div class="hdr">
     <span></span>
-    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v106</small></h1>
+    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v108</small></h1>
     <button class="sq" id="sq" aria-label="Settings">&#9881;</button>
   </div>
   <div class="row3">
@@ -217,7 +217,7 @@ if(!window.Android){
         }
         var gr=!!window.__gr;window.__gr=false;
         function once(model){
-          var ac=new AbortController();setTimeout(function(){try{ac.abort()}catch(e){}},gr?60000:(aud?6000:5000));
+          var ac=new AbortController();setTimeout(function(){try{ac.abort()}catch(e){}},gr?60000:(aud?20000:5000));
           return fetch(base+'models/'+encodeURIComponent(model)+':generateContent',{
             method:'POST',signal:ac.signal,
             headers:{'Content-Type':'application/json','x-goog-api-key':key},
@@ -503,7 +503,7 @@ if(!window.Android){
     Android.ask(++nid,p,sysPrompt(),'[]','');
   }
 
-  function goUrl(u){try{prepBg()}catch(e){}try{if(window.AndroidTTS&&AndroidTTS.openUrl)AndroidTTS.openUrl(u);else location.href=u}catch(e){}}
+  function goUrl(u){try{if(!(GL.on&&!bgModeOn()))prepBg()}catch(e){}try{if(window.AndroidTTS&&AndroidTTS.openUrl)AndroidTTS.openUrl(u);else location.href=u}catch(e){}}
   function appByName(s){
     var t=s.replace(/[\s\-_.]/g,'');
     for(var i=0;i<APPS.length;i++)for(var j=0;j<APPS[i].k.length;j++){
@@ -582,7 +582,7 @@ if(!window.Android){
       return}
     if(!isAud){window.__stale=null;clearTimeout(window.__stT)}
     $('spk').innerHTML=talk?'&bull; LISTENING &bull;':'&bull; READY &bull;';
-    if(err){say('ai','সমস্যা হয়েছে: '+String(err).slice(0,180));if(window.__autoBg||document.hidden){speak('ইন্টারনেটে একটু সমস্যা হয়েছে, আবার বলুন।')}else relisten(1500);return}
+    if(err){say('ai','সমস্যা হয়েছে: '+String(err).slice(0,180));if(window.__autoBg||document.hidden){relisten(800)}else relisten(1500);return}
     if(isAud){
       var m=/HEARD:\s*([\s\S]*?)\s*REPLY:\s*([\s\S]*)$/i.exec(out);
       var heard=m?m[1].trim():'',rep=takeMem(m?m[2].trim():String(out).trim());
@@ -697,6 +697,7 @@ if(!window.Android){
       GL.stream=st;GL.src=GL.ac.createMediaStreamSource(st);
       GL.node=GL.ac.createScriptProcessor(4096,1,1);
       GL.node.onaudioprocess=function(e){
+        GL.lastFrame=Date.now();
         if(!GL.on||!GL.ready||!GL.ws||GL.ws.readyState!==1)return;
         var f=e.inputBuffer.getChannelData(0),r=GL.ac.sampleRate/16000,n=Math.floor(f.length/r),o=new Int16Array(n),i,j,a,c,b;
         try{var sq=0,k2;for(k2=0;k2<f.length;k2+=8)sq+=f[k2]*f[k2];var rms=Math.sqrt(sq/(f.length/8));if(rms>0.02&&!window.__aiSpeaking&&!GL.speaking){GL.lastLoud=Date.now();GL.gotFirst=false}
@@ -1550,8 +1551,23 @@ if(!window.Android){
   }
   document.addEventListener('visibilitychange',function(){
     try{
-      if(document.hidden){if(talk||GL.on)prepBg();return}
+      if(document.hidden){
+        if(GL.on&&!bgModeOn()){
+          /* try to keep the good LIVE model running while another app is open; if the phone cuts the mic, fall back to the old background listening */
+          window.__liveBg=true;GL.lastFrame=GL.lastFrame||0;
+          clearInterval(window.__liveBgT);
+          var tries=0;window.__liveBgT=setInterval(function(){
+            try{
+              if(!document.hidden||!GL.on){clearInterval(window.__liveBgT);return}
+              try{if(GL.ac&&GL.ac.state==='suspended')GL.ac.resume()}catch(e1){}
+              tries++;
+              if(tries>=2&&Date.now()-(GL.lastFrame||0)>2500){clearInterval(window.__liveBgT);window.__liveBg=false;prepBg()}
+            }catch(e2){}
+          },1500);
+          return}
+        if(talk||GL.on)prepBg();return}
       try{var tr=JSON.parse(localStorage.getItem('ar_dbg')||'[]');localStorage.removeItem('ar_dbg')}catch(e){}
+      if(window.__liveBg){window.__liveBg=false;clearInterval(window.__liveBgT);try{if(GL.ac&&GL.ac.state==='suspended')GL.ac.resume()}catch(e3){}}
       if(!window.__autoBg)return;
       window.__autoBg=false;
       if(!bgModeOn()){vad.native=false;try{AndroidTTS.micOff()}catch(e){}}
