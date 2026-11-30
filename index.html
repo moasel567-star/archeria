@@ -93,7 +93,7 @@ ul.tasks li.done{color:var(--dim);text-decoration:line-through}
 </head><body><div class="app">
   <div class="hdr">
     <button class="sq nb" id="nbtn" aria-label="News"><i></i>LOG</button>
-    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v133</small></h1>
+    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v134</small></h1>
     <button class="sq" id="sq" aria-label="Settings">&#9881;</button>
   </div>
   <div class="row3">
@@ -559,8 +559,10 @@ if(!window.Android){
     toast('LIVE চালু। অন্য অ্যাপ খুললেও কথা চলবে।');
     try{if(AndroidTTS.boostVolume)AndroidTTS.boostVolume()}catch(e){}
     try{clearInterval(ND.wd)}catch(e){}
+    ND.t0=Date.now();
     ND.wd=setInterval(function(){
       try{
+        if(ND.on&&!ND.ready&&Date.now()-ND.t0>12000){nlog('WATCHDOG no ready in 12s');nlDirectFallback('একটাই সংযোগ জোড়া লাগেনি');return}
         if(!ND.on||!ND.ready)return;
         if(ND.waitSince&&Date.now()-ND.waitSince>15000){
           ND.waitSince=0;toast('উত্তর আটকে গিয়েছিল। আবার জুড়ছি। আবার বলুন');
