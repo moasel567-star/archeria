@@ -93,7 +93,7 @@ ul.tasks li.done{color:var(--dim);text-decoration:line-through}
 </head><body><div class="app">
   <div class="hdr">
     <button class="sq nb" id="nbtn" aria-label="News"><i></i>LOG</button>
-    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v132</small></h1>
+    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v133</small></h1>
     <button class="sq" id="sq" aria-label="Settings">&#9881;</button>
   </div>
   <div class="row3">
@@ -527,11 +527,12 @@ if(!window.Android){
   }
 
   /* ===== ONE CONNECTION (v39 app): the app's native part holds the whole live talk from the start, so opening another app never cuts it ===== */
+  var NLOG=[];function nlog(m){try{var d=new Date();NLOG.push(d.getMinutes()+':'+d.getSeconds()+' '+m);if(NLOG.length>40)NLOG.shift()}catch(e){}}
   var ND={on:false,tryI:0,ready:false,speaking:false,note:'',noteAt:0,nt:0,rapid:0,readyAt:0,waitSince:0,cur:null,wd:0};
   /* a page reload must never leave an old native talk running with nobody to run its tools */
   try{if(window.AndroidTTS&&AndroidTTS.hasNativeLive2&&AndroidTTS.hasNativeLive2())AndroidTTS.nativeLiveStop()}catch(e){}
-  function directOK(){try{return !!(window.AndroidTTS&&AndroidTTS.hasNativeLive2&&AndroidTTS.hasNativeLive2()&&AndroidTTS.nativeLiveStart&&localStorage.getItem('ar_nodirect')!=='1'&&!window.__noDirect)}catch(e){return false}}
-  function nlDirectFallback(why){
+  function directOK(){try{nlog('directOK hasNL2='+!!(window.AndroidTTS&&AndroidTTS.hasNativeLive2&&AndroidTTS.hasNativeLive2()));return !!(window.AndroidTTS&&AndroidTTS.hasNativeLive2&&AndroidTTS.hasNativeLive2()&&AndroidTTS.nativeLiveStart&&localStorage.getItem('ar_nodirect')!=='1'&&!window.__noDirect)}catch(e){return false}}
+  function nlDirectFallback(why){nlog('FALLBACK '+why);
     /* anything went wrong: go back to the old, well-tested way so LIVE still works */
     try{ND.on=false;clearInterval(ND.wd);ND.wd=0;window.__nlOn=false;window.__nlDirect=false;window.__noDirect=true;AndroidTTS.nativeLiveStop()}catch(e){}
     try{$('lvlive').classList.remove('on')}catch(e){}
@@ -542,6 +543,7 @@ if(!window.Android){
     if(!ND.on)return;
     var c=GL.combos[ND.tryI];
     if(!c){nlDirectFallback('LIVE মডেল চালু হয়নি');return}
+    nlog('connect try='+ND.tryI+' model='+c[0]+' voice='+c[1]+' think='+c[2]+' lang='+c[3]+' noSearch='+!!window.__dNoSearch+' noLang='+!!window.__dNoLang);
     var setup=glBuildSetup(c);
     try{GL.lastSetup=JSON.stringify(setup)}catch(e){}
     ND.ready=false;ND.cur=c;ND.speaking=false;ND.waitSince=0;
@@ -549,7 +551,7 @@ if(!window.Android){
     try{AndroidTTS.nativeLiveStart(glKey(),JSON.stringify(setup))}catch(e){nlDirectFallback('সংযোগ শুরু হয়নি')}
   }
   function nlDirectStart(){
-    var key=glKey();
+    var key=glKey();nlog('start key='+(key?key.length:0));
     if(!key){toast('আগে Settings-এ Gemini key বসান');return}
     if(talk){try{$('stop').click()}catch(e){}}
     ND.on=true;ND.tryI=0;ND.rapid=0;ND.ready=false;ND.note='';window.__dNoSearch=false;window.__dNoLang=false;
@@ -569,7 +571,7 @@ if(!window.Android){
     glModels(key).then(function(ms){
       GL.combos=[];var vs=glVoices();var nolang=false;try{nolang=localStorage.getItem('ar_nolang')==='1'}catch(e){}
       ms.forEach(function(m){if(!nolang&&/3\.8-live/.test(m))GL.combos.push([m,vs[0],true,true]);vs.forEach(function(v){GL.combos.push([m,v,true]);GL.combos.push([m,v,false])})});
-      nlDirectConnect();
+      nlog('models='+ms.length+' combos='+GL.combos.length);nlDirectConnect();
     }).catch(function(e){nlDirectFallback('মডেল তালিকা আসেনি')});
   }
   function nlDirectStop(){
@@ -586,7 +588,7 @@ if(!window.Android){
     try{
       var hh=new Date().getHours(),slot=hh<5?'night':hh<12?'morning':hh<17?'afternoon':hh<21?'evening':'night',gk=new Date().toDateString()+'|'+slot;
       if(localStorage.getItem('ar_greet')!==gk&&!window.__wasLive){localStorage.setItem('ar_greet',gk);AndroidTTS.nativeLiveText(greetNote(slot),false);return}
-      AndroidTTS.nativeLiveText('Say only the word ok.',true);
+      nlog('warm skipped');
     }catch(e){}
   }
   function nlDirectNote(kind){ND.note=kind;ND.noteAt=Date.now();clearTimeout(ND.nt);ND.nt=setTimeout(nlNoteFlush,700)}
@@ -600,6 +602,7 @@ if(!window.Android){
     }catch(e){}
   }
   function nlDirectState(st){
+    nlog('state '+st+' on='+ND.on);
     if(!ND.on)return;
     if(st==='ready'){ND.ready=true;ND.readyAt=Date.now();$('spk').innerHTML='&bull; LIVE: বলুন &bull;';nlDirectWarm();return}
     if(st==='fail'||st==='closed'){
@@ -620,7 +623,9 @@ if(!window.Android){
   }
   window.__nlEvent=function(k,t){
     try{
+      nlog('ev '+k+' '+String(t).slice(0,30));
       if(!window.__nlDirect||!ND.on)return;
+      if(!ND.ready&&(k==='in'||k==='speak'||k==='out')){ND.ready=true;ND.readyAt=Date.now();$('spk').innerHTML='&bull; LIVE: বলুন &bull;'}
       if(k==='in'){GL.inT+=t;ND.waitSince=Date.now()}
       else if(k==='out'){GL.outT+=t}
       else if(k==='speak'){ND.speaking=(t==='1');if(ND.speaking)ND.waitSince=0}
@@ -636,7 +641,7 @@ if(!window.Android){
     }catch(e){}
   };
   window.__ntool=function(id,name,argsJson){
-    var a={};try{a=JSON.parse(argsJson)}catch(e){}try{ND.waitSince=0}catch(e0){}
+    nlog('tool '+name);var a={};try{a=JSON.parse(argsJson)}catch(e){}try{ND.waitSince=0}catch(e0){}
     Promise.race([Promise.resolve(glRun(name,a)),new Promise(function(r){setTimeout(function(){r('এই কাজে অনেক সময় লাগছে, পরে আবার বলুন')},55000)})])
       .catch(function(){return'failed'}).then(function(r){try{AndroidTTS.nativeToolResult(id,name,String(r))}catch(e){}});
   };
@@ -690,6 +695,7 @@ if(!window.Android){
   function reply(q){
     var s=q.toLowerCase();
     var oc=ownerCmd(q);if(oc)return oc;
+    if(/লাইভ লগ|live log/i.test(q))return{t:'লগ: '+(NLOG.length?NLOG.join(' | '):'খালি')};
     if(/কণ্ঠ তালিকা|voice list/i.test(q)&&window.AndroidTTS&&AndroidTTS.voiceNames)return{t:'বাংলা কণ্ঠ: '+AndroidTTS.voiceNames()};
     var pc=phoneCmd(q,s);if(pc)return pc;
     var agm=agentMatch(q,s);if(agm)return agm;
