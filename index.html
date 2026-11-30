@@ -15,6 +15,7 @@ body{margin:0;background:linear-gradient(180deg,#0f4a16 0%,#0a2c0e 22%,#041206 5
 .hdr h1{margin:0;text-align:center;font:700 calc(var(--u)*14) var(--display);letter-spacing:.12em;display:flex;gap:calc(var(--u)*9);align-items:center;justify-content:center;white-space:nowrap}
 .hdr h1 small{font-size:calc(var(--u)*8);color:var(--dim);letter-spacing:0}
 .logo{width:calc(var(--u)*17);height:calc(var(--u)*17)}
+.sq.nb{justify-self:start;background:transparent;border:1px solid var(--edge);color:var(--edge);font:700 calc(var(--u)*11) var(--display);letter-spacing:.04em}
 .sq{width:calc(var(--u)*48);height:calc(var(--u)*48);border-radius:calc(var(--u)*11);border:0;background:var(--edge);color:#04140a;font-size:calc(var(--u)*26);line-height:1;cursor:pointer;justify-self:end;display:grid;place-items:center;padding:0}
 .row3{display:grid;grid-template-columns:168fr 94fr 166fr;gap:calc(var(--u)*6);margin-top:calc(var(--u)*11)}
 .btn{font:700 calc(var(--u)*10) var(--display);letter-spacing:.05em;color:var(--white);background:var(--white);border:0;position:relative;isolation:isolate;height:calc(var(--u)*66);padding:0 calc(var(--u)*4);cursor:pointer;display:flex;gap:calc(var(--u)*7);align-items:center;justify-content:center;clip-path:polygon(0 0,calc(100% - var(--u)*16) 0,100% calc(var(--u)*16),100% 100%,calc(var(--u)*16) 100%,0 calc(100% - var(--u)*16));min-width:0;white-space:nowrap}
@@ -91,8 +92,8 @@ ul.tasks li.done{color:var(--dim);text-decoration:line-through}
 
 </head><body><div class="app">
   <div class="hdr">
-    <span></span>
-    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v126</small></h1>
+    <button class="sq nb" id="nbtn" aria-label="News">NEWS</button>
+    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v127</small></h1>
     <button class="sq" id="sq" aria-label="Settings">&#9881;</button>
   </div>
   <div class="row3">
@@ -752,6 +753,7 @@ if(!window.Android){
     return Promise.all(feeds.map(one)).then(function(all){for(var n=0;n<all.length;n++)if(all[n]&&all[n].length)return all[n];return[]});
   }
   function newsPanel(topic,full,srcs){
+    try{if(srcs&&srcs.length)localStorage.setItem('ar_lastnews',JSON.stringify({t:topic,f:full||'',s:(srcs||[]).slice(0,8)}))}catch(e3){}
     try{var bs='background:none;border:0;color:#cfeedd;width:30px;height:28px;font-size:17px;line-height:1;cursor:pointer;padding:0';
       var h='<div style="display:flex;align-items:flex-start;gap:2px"><div style="flex:1;min-width:0"><div style="color:#4dff95;font:800 11px var(--display);letter-spacing:.06em">DEEP RESEARCH RESULTS</div><div style="color:#fff;font:700 15px var(--display);margin-top:3px;overflow-wrap:anywhere">'+esc(topic)+'</div></div><button id="nbx" aria-label="Expand" style="'+bs+'">&#x2922;</button><button id="nbm" aria-label="Minimize" style="'+bs+'">&#x2304;</button><button id="nbc" aria-label="Close" style="'+bs+'">&#x2715;</button></div><div id="nbody" style="display:flex;flex-direction:column;gap:0;margin-top:10px">';
       if(full)h+='<div style="white-space:pre-wrap;margin-bottom:10px;line-height:1.45;font-size:12.5px">'+esc(full)+'</div>';
@@ -1357,6 +1359,8 @@ if(!window.Android){
   var pm={memory:pMemory,chat:pChat,soul:pSoul,setting:pSetting};
   Array.prototype.forEach.call(document.querySelectorAll('.node'),function(n){n.onclick=function(){pm[n.dataset.p]()}});
   $('sq').onclick=pSetting;
+  $('nbtn').onclick=function(){var d=null;try{d=JSON.parse(localStorage.getItem('ar_lastnews')||'null')}catch(e){}
+    if(d&&d.s&&d.s.length)newsPanel(d.t||'',d.f||'',d.s);else toast('এখনো কোনো খবর নেই')};
   $('tr').onclick=function(ev){
     if(ev&&ev.target&&ev.target.tagName==='A')return;
     open('<h2>TRANSCRIPT LOG</h2>'+(log.length?'<ul>'+log.slice(-60).map(function(l){return'<li><b>'+(l.w==='me'?'You':'AI')+':</b> '+esc(l.t)+'</li>'}).join('')+'</ul>':'<p>No messages yet.</p>')+'<div class="bar2"><button id="dl">DOWNLOAD</button><button id="cl">CLEAR</button></div>',function(){
