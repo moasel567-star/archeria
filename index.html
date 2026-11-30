@@ -93,7 +93,7 @@ ul.tasks li.done{color:var(--dim);text-decoration:line-through}
 </head><body><div class="app">
   <div class="hdr">
     <button class="sq nb" id="nbtn" aria-label="News"><i></i>LOG</button>
-    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v128</small></h1>
+    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v129</small></h1>
     <button class="sq" id="sq" aria-label="Settings">&#9881;</button>
   </div>
   <div class="row3">
@@ -761,10 +761,10 @@ if(!window.Android){
       h+='</div>';
       open(h,function(){
         var bx=$('box'),sh=$('sheet'),big=false,mini=false;
-        sh.style.alignItems='flex-start';sh.style.paddingTop='96px';
-        bx.style.borderBottom='1px solid rgba(255,255,255,.12)';bx.style.borderColor='rgba(255,255,255,.14)';bx.style.borderRadius='16px';bx.style.background='rgba(48,70,62,.93)';bx.style.maxHeight='74%';bx.style.padding='14px';
+        sh.style.alignItems='flex-start';sh.style.paddingTop='150px';
+        bx.style.borderBottom='1px solid rgba(255,255,255,.12)';bx.style.borderColor='rgba(255,255,255,.14)';bx.style.borderRadius='16px';bx.style.background='rgba(48,70,62,.9)';bx.style.maxHeight='72%';bx.style.padding='14px';bx.style.boxShadow='0 10px 30px rgba(0,0,0,.45)';bx.style.backdropFilter='blur(6px)';bx.style.webkitBackdropFilter='blur(6px)';
         try{$('cls').style.display='none'}catch(e2){}
-        function fit(){bx.style.maxHeight=big&&!mini?'94%':'74%';bx.style.height=big&&!mini?'94%':'';sh.style.paddingTop=big?'14px':'96px'}
+        function fit(){bx.style.maxHeight=big&&!mini?'94%':'72%';bx.style.height=big&&!mini?'94%':'';sh.style.paddingTop=big?'14px':'150px'}
         $('nbc').onclick=close;
         $('nbm').onclick=function(){mini=!mini;$('nbody').style.display=mini?'none':'flex';$('nbm').innerHTML=mini?'&#x2303;':'&#x2304;';fit()};
         $('nbx').onclick=function(){big=!big;if(mini){mini=false;$('nbody').style.display='flex';$('nbm').innerHTML='&#x2304;'}fit()};
