@@ -92,7 +92,7 @@ ul.tasks li.done{color:var(--dim);text-decoration:line-through}
 </head><body><div class="app">
   <div class="hdr">
     <span></span>
-    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v123</small></h1>
+    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v124</small></h1>
     <button class="sq" id="sq" aria-label="Settings">&#9881;</button>
   </div>
   <div class="row3">
@@ -731,14 +731,25 @@ if(!window.Android){
     if(h<5){en='a gentle late-night greeting (no Good Morning)';bn='গভীর রাত'}else if(h<12){en='Good Morning';bn='সকাল'}else if(h<17){en='Good Afternoon';bn=h<15?'দুপুর':'বিকেল'}else if(h<21){en='Good Evening';bn='সন্ধ্যা'}else{en='Good Night / a late-evening greeting';bn='রাত'}
     return hh+' (24-hour clock, Bangladesh time), '+d.toDateString()+'. Part of the day: '+bn+'. The correct English greeting for now is: '+en}
   function newsRss(topic){
-    var q=String(topic||'top news').replace(/\(.*?\)/g,'').trim()||'top news';
+    var q=String(topic||'top news').replace(/\(.*?\)/g,'').trim()||'top news',lq=q.toLowerCase();
     var bn=/বাংলাদেশ|bangladesh|dhaka|ঢাকা/i.test(q);
-    var url='https://news.google.com/rss/search?q='+encodeURIComponent(q+' when:7d')+(bn?'&hl=bn&gl=BD&ceid=BD:bn':'&hl=en-US&gl=US&ceid=US:en');
-    var f=fetch('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(url)).then(function(r){return r.json()}).then(function(j){
-      if(!j||j.status!=='ok'||!j.items||!j.items.length)return [];
-      return j.items.slice(0,8).map(function(it){var sn=String(it.description||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim();var tt=String(it.title||'').trim();if(sn.slice(0,40)===tt.slice(0,40))sn='';return{t:tt,u:it.link,s:sn.slice(0,170),d:String(it.pubDate||'').slice(0,16)}});
-    });
-    return Promise.race([f,new Promise(function(r){setTimeout(function(){r([])},12000)})]).catch(function(){return[]});
+    var gs='https://news.google.com/rss/search?q='+encodeURIComponent(q+' when:7d')+(bn?'&hl=bn&gl=BD&ceid=BD:bn':'&hl=en-US&gl=US&ceid=US:en');
+    var gtop='https://news.google.com/rss?hl=bn&gl=BD&ceid=BD:bn';
+    var feeds;
+    if(/\bai\b|artificial|openai|gemini|chatgpt|anthropic|এআই|কৃত্রিম|technology|tech\b|প্রযুক্তি/i.test(q))feeds=['https://techcrunch.com/category/artificial-intelligence/feed/','https://www.theverge.com/rss/ai-artificial-intelligence/index.xml',gs];
+    else if(/cricket|ক্রিকেট/i.test(q))feeds=['https://feeds.bbci.co.uk/sport/cricket/rss.xml',gs];
+    else if(/sport|football|খেলা|ফুটবল/i.test(q))feeds=['https://feeds.bbci.co.uk/sport/rss.xml',gs];
+    else if(bn)feeds=[gtop,'https://feeds.bbci.co.uk/bengali/rss.xml',gs];
+    else feeds=[gs,'https://feeds.bbci.co.uk/news/world/rss.xml',gtop];
+    window.__newsErr=[];
+    function one(u,k){
+      var f=fetch('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(u)).then(function(r){return r.json()}).then(function(j){
+        if(!j||j.status!=='ok'||!j.items||!j.items.length){window.__newsErr.push((k+1)+': '+String(j&&j.message||'খালি'));return[]}
+        return j.items.slice(0,8).map(function(it){var sn=String(it.description||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim();var tt=String(it.title||'').trim();if(sn.slice(0,40)===tt.slice(0,40))sn='';return{t:tt,u:it.link,s:sn.slice(0,170),d:String(it.pubDate||'').slice(0,16)}});
+      }).catch(function(e){window.__newsErr.push((k+1)+': '+String(e&&e.message||e).slice(0,60));return[]});
+      return Promise.race([f,new Promise(function(r){setTimeout(function(){window.__newsErr.push((k+1)+': সময় শেষ');r([])},9000)})]);
+    }
+    return Promise.all(feeds.map(one)).then(function(all){for(var n=0;n<all.length;n++)if(all[n]&&all[n].length)return all[n];return[]});
   }
   function newsPanel(topic,full,srcs){
     try{var h='<h2>DEEP RESEARCH RESULTS</h2><p style="color:var(--dim);margin:0 0 8px">'+esc(topic)+'</p>';
@@ -1144,12 +1155,13 @@ if(!window.Android){
       if(name==='go_home'){setTimeout(function(){goUrl('archer://home')},700);return 'Going to the home screen now. Say one short sentence that you came to the home screen.'}
       if(name==='get_time')return 'Now: '+dayNow()+'. Use only this part of the day in your greeting, never another one.';
       if(name==='get_news'){var tp=String(args&&args.topic||'latest top news today').trim();
+        try{say('ai','🔎 খবর খুঁজছি: '+tp)}catch(e0){}
         return newsRss(tp).then(function(items){
           if(items&&items.length){newsPanel(tp,'',items);return 'News found and shown on the screen. Tell the user the top two or three items in short simple Bangla (one language), with the date, then say the full list is on the screen and ask if he wants details about one. Items: '+items.slice(0,6).map(function(x,i){return (i+1)+') '+x.t+(x.d?' ['+x.d+']':'')}).join(' ; ')}
           return agResearch({topic:tp+' (give the real latest news with dates)'})}).then(function(r){
           if(typeof r==='string')return r;
           if(r&&r.ok&&r.full){newsPanel(tp,r.full,r.sources);return 'News found. Tell the user the top two or three items in short simple Bangla in one language, with the date if known, then say the full list with links is on the screen and ask if he wants details about one. News: '+String(r.spoken||r.info||'').slice(0,900)}
-          return 'The news search did not work right now ('+String(r&&r.info||'')+'). Tell the user plainly that the internet or search is slow and ask him to try again in a moment. Do not say that there is no news in the world.'});}
+          try{newsPanel(tp,'খবর আনা যায়নি।\nকারণ: '+(window.__newsErr||[]).join(' | ')+' | '+String(r&&r.info||''),[])}catch(e1){}return 'The news search did not work right now ('+String(r&&r.info||'')+'). Tell the user plainly that the internet or search is slow and ask him to try again in a moment. Do not say that there is no news in the world.'});}
       if(name==='add_task'){var tt=String(args&&args.text||'').trim();if(!tt)return 'No task text. Ask the user what to write.';tasks.unshift({t:tt,d:0});if(tasks.length>30)tasks.length=30;save('ar_tasks',tasks);try{drawTasks()}catch(e0){}return 'Saved in TODAY TASKS: '+tt+'. Tell the user in one short sentence that you wrote it in his TODAY TASKS list.'}
       if(name==='set_reminder')return agRunSteps([{'do':'remind',text:args&&args.text,minutes:args&&args.minutes,at:args&&args.at}],'',{live:true});
       if(name==='research')return agRunSteps([{'do':'research',topic:args&&args.topic,compare:!!(args&&args.compare)}],String(args&&args.topic||''),{live:true});
