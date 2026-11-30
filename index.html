@@ -93,7 +93,7 @@ ul.tasks li.done{color:var(--dim);text-decoration:line-through}
 </head><body><div class="app">
   <div class="hdr">
     <button class="sq nb" id="nbtn" aria-label="News"><i></i>LOG</button>
-    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v130</small></h1>
+    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v132</small></h1>
     <button class="sq" id="sq" aria-label="Settings">&#9881;</button>
   </div>
   <div class="row3">
@@ -525,13 +525,124 @@ if(!window.Android){
       return nlStart();
     }catch(e){return false}
   }
+
+  /* ===== ONE CONNECTION (v39 app): the app's native part holds the whole live talk from the start, so opening another app never cuts it ===== */
+  var ND={on:false,tryI:0,ready:false,speaking:false,note:'',noteAt:0,nt:0,rapid:0,readyAt:0,waitSince:0,cur:null,wd:0};
+  /* a page reload must never leave an old native talk running with nobody to run its tools */
+  try{if(window.AndroidTTS&&AndroidTTS.hasNativeLive2&&AndroidTTS.hasNativeLive2())AndroidTTS.nativeLiveStop()}catch(e){}
+  function directOK(){try{return !!(window.AndroidTTS&&AndroidTTS.hasNativeLive2&&AndroidTTS.hasNativeLive2()&&AndroidTTS.nativeLiveStart&&localStorage.getItem('ar_nodirect')!=='1'&&!window.__noDirect)}catch(e){return false}}
+  function nlDirectFallback(why){
+    /* anything went wrong: go back to the old, well-tested way so LIVE still works */
+    try{ND.on=false;clearInterval(ND.wd);ND.wd=0;window.__nlOn=false;window.__nlDirect=false;window.__noDirect=true;AndroidTTS.nativeLiveStop()}catch(e){}
+    try{$('lvlive').classList.remove('on')}catch(e){}
+    toast((why||'একটাই সংযোগ হয়নি')+'। পুরোনো পদ্ধতিতে চালাচ্ছি');
+    setTimeout(function(){try{glStart()}catch(e){}},300);
+  }
+  function nlDirectConnect(){
+    if(!ND.on)return;
+    var c=GL.combos[ND.tryI];
+    if(!c){nlDirectFallback('LIVE মডেল চালু হয়নি');return}
+    var setup=glBuildSetup(c);
+    try{GL.lastSetup=JSON.stringify(setup)}catch(e){}
+    ND.ready=false;ND.cur=c;ND.speaking=false;ND.waitSince=0;
+    window.__nlOn=true;window.__nlDirect=true;
+    try{AndroidTTS.nativeLiveStart(glKey(),JSON.stringify(setup))}catch(e){nlDirectFallback('সংযোগ শুরু হয়নি')}
+  }
+  function nlDirectStart(){
+    var key=glKey();
+    if(!key){toast('আগে Settings-এ Gemini key বসান');return}
+    if(talk){try{$('stop').click()}catch(e){}}
+    ND.on=true;ND.tryI=0;ND.rapid=0;ND.ready=false;ND.note='';window.__dNoSearch=false;window.__dNoLang=false;
+    $('lvlive').classList.add('on');$('spk').innerHTML='&bull; LIVE: সংযোগ হচ্ছে &bull;';
+    toast('LIVE চালু। অন্য অ্যাপ খুললেও কথা চলবে।');
+    try{if(AndroidTTS.boostVolume)AndroidTTS.boostVolume()}catch(e){}
+    try{clearInterval(ND.wd)}catch(e){}
+    ND.wd=setInterval(function(){
+      try{
+        if(!ND.on||!ND.ready)return;
+        if(ND.waitSince&&Date.now()-ND.waitSince>15000){
+          ND.waitSince=0;toast('উত্তর আটকে গিয়েছিল। আবার জুড়ছি। আবার বলুন');
+          ND.ready=false;try{AndroidTTS.nativeLiveStop()}catch(e1){}setTimeout(nlDirectConnect,300);
+        }
+      }catch(e){}
+    },1500);
+    glModels(key).then(function(ms){
+      GL.combos=[];var vs=glVoices();var nolang=false;try{nolang=localStorage.getItem('ar_nolang')==='1'}catch(e){}
+      ms.forEach(function(m){if(!nolang&&/3\.8-live/.test(m))GL.combos.push([m,vs[0],true,true]);vs.forEach(function(v){GL.combos.push([m,v,true]);GL.combos.push([m,v,false])})});
+      nlDirectConnect();
+    }).catch(function(e){nlDirectFallback('মডেল তালিকা আসেনি')});
+  }
+  function nlDirectStop(){
+    var was=ND.on;ND.on=false;ND.ready=false;ND.speaking=false;ND.note='';
+    try{clearInterval(ND.wd)}catch(e){}ND.wd=0;
+    try{clearTimeout(ND.nt)}catch(e){}
+    window.__nlOn=false;window.__nlDirect=false;
+    try{AndroidTTS.nativeLiveStop()}catch(e){}
+    GL.inT='';GL.outT='';
+    try{$('lvlive').classList.remove('on')}catch(e){}
+    if(was)$('spk').innerHTML='&bull; READY &bull;';
+  }
+  function nlDirectWarm(){
+    try{
+      var hh=new Date().getHours(),slot=hh<5?'night':hh<12?'morning':hh<17?'afternoon':hh<21?'evening':'night',gk=new Date().toDateString()+'|'+slot;
+      if(localStorage.getItem('ar_greet')!==gk&&!window.__wasLive){localStorage.setItem('ar_greet',gk);AndroidTTS.nativeLiveText(greetNote(slot),false);return}
+      AndroidTTS.nativeLiveText('Say only the word ok.',true);
+    }catch(e){}
+  }
+  function nlDirectNote(kind){ND.note=kind;ND.noteAt=Date.now();clearTimeout(ND.nt);ND.nt=setTimeout(nlNoteFlush,700)}
+  function nlNoteFlush(){
+    try{
+      if(!ND.on||!ND.ready||!ND.note)return;
+      /* never talk over Archer's own sentence: wait until it has finished (max 8 s) */
+      if(ND.speaking&&Date.now()-ND.noteAt<8000){ND.nt=setTimeout(nlNoteFlush,500);return}
+      var k=ND.note;ND.note='';
+      AndroidTTS.nativeLiveText(k==='other'?'SYSTEM NOTE (do not answer aloud, reply with one silent word): the user has opened another app, so a video or song is probably playing and you will hear movie or song audio. From now on answer ONLY when someone clearly speaks to you and says "আর্চার" (Archer) in the sentence, for example "আর্চার পরের গান চালাও". For everything else, including dialogue, songs and background talk, say nothing at all and stay silent.':'SYSTEM NOTE (do not answer aloud, reply with one silent word): the user is back in the Archer app. Talk normally again: answer everything the user says to you.',true);
+    }catch(e){}
+  }
+  function nlDirectState(st){
+    if(!ND.on)return;
+    if(st==='ready'){ND.ready=true;ND.readyAt=Date.now();$('spk').innerHTML='&bull; LIVE: বলুন &bull;';nlDirectWarm();return}
+    if(st==='fail'||st==='closed'){
+      if(!ND.ready){
+        /* never became ready: same ladder as the old way, but only for this session */
+        var c=ND.cur;
+        if(!window.__dNoSearch){window.__dNoSearch=true;setTimeout(nlDirectConnect,200);return}
+        if(c&&c[3]&&!window.__dNoLang){window.__dNoLang=true;setTimeout(nlDirectConnect,200);return}
+        ND.tryI++;
+        if(ND.tryI<GL.combos.length&&ND.tryI<3){setTimeout(nlDirectConnect,300)}else nlDirectFallback('একটাই সংযোগ হয়নি');
+        return;
+      }
+      /* dropped in the middle: join again by itself */
+      if(Date.now()-ND.readyAt<6000)ND.rapid++;else ND.rapid=0;
+      if(ND.rapid>3){toast('LIVE বারবার কেটে যাচ্ছে');nlDirectStop();return}
+      ND.ready=false;$('spk').innerHTML='&bull; LIVE: আবার জুড়ছি &bull;';setTimeout(nlDirectConnect,300);
+    }
+  }
+  window.__nlEvent=function(k,t){
+    try{
+      if(!window.__nlDirect||!ND.on)return;
+      if(k==='in'){GL.inT+=t;ND.waitSince=Date.now()}
+      else if(k==='out'){GL.outT+=t}
+      else if(k==='speak'){ND.speaking=(t==='1');if(ND.speaking)ND.waitSince=0}
+      else if(k==='turn'){
+        ND.waitSince=0;
+        var ui=GL.inT.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
+        var okU=ui&&(/[ঀ-৿]/.test(ui)||ui.split(' ').length>=3);
+        if(okU){say('me',ui)}
+        if(GL.outT.trim()){say('ai',GL.outT.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim())}
+        if(okU&&agLiveNeeds(ui)){var uiR=ui;setTimeout(function(){try{agRun(uiR,{})}catch(e){}},700)}
+        GL.inT='';GL.outT='';
+      }
+    }catch(e){}
+  };
   window.__ntool=function(id,name,argsJson){
-    var a={};try{a=JSON.parse(argsJson)}catch(e){}
+    var a={};try{a=JSON.parse(argsJson)}catch(e){}try{ND.waitSince=0}catch(e0){}
     Promise.race([Promise.resolve(glRun(name,a)),new Promise(function(r){setTimeout(function(){r('এই কাজে অনেক সময় লাগছে, পরে আবার বলুন')},55000)})])
       .catch(function(){return'failed'}).then(function(r){try{AndroidTTS.nativeToolResult(id,name,String(r))}catch(e){}});
   };
   window.__nlState=function(st){
     try{
+      if(window.__nlDirect){nlDirectState(st);return}
       if(st==='ready'){window.__nlTries=0;return}
       if((st==='fail'||st==='closed')&&window.__nlOn){
         window.__nlTries=(window.__nlTries||0)+1;
@@ -540,7 +651,28 @@ if(!window.Android){
       }
     }catch(e){}
   };
-  function goUrl(u){try{if(!nlGo()&&!(GL.on&&!bgModeOn()))prepBg()}catch(e){}try{if(window.AndroidTTS&&AndroidTTS.openUrl)AndroidTTS.openUrl(u);else location.href=u}catch(e){}}
+  function goUrlNow(u){try{if(!nlGo()&&!(GL.on&&!bgModeOn()))prepBg()}catch(e){}try{if(window.AndroidTTS&&AndroidTTS.openUrl)AndroidTTS.openUrl(u);else location.href=u}catch(e){}}
+  /* in an in-app LIVE talk: let Archer finish saying "opening ..." first, then open the app (so the sentence is not cut) */
+  function goUrl(u){
+    try{
+      if(GL.on&&GL.ready&&GL.ac&&!window.__nlOn&&!document.hidden){
+        var first=!GL.goPend;GL.goPend=u;
+        if(!first)return;
+        var t0=Date.now();
+        (function chk(){
+          try{
+            var started=GL.lastModelAudio&&GL.lastModelAudio>=t0;
+            var playing=GL.ac&&GL.nextT&&GL.ac.currentTime<GL.nextT-0.02;
+            var el=Date.now()-t0;
+            if((started&&!playing&&el>700)||el>6000||(!started&&el>3300)){var g=GL.goPend;GL.goPend=null;goUrlNow(g);return}
+          }catch(e){var g2=GL.goPend;GL.goPend=null;goUrlNow(g2);return}
+          setTimeout(chk,150);
+        })();
+        return;
+      }
+    }catch(e){}
+    goUrlNow(u);
+  }
   function appByName(s){
     var t=s.replace(/[\s\-_.]/g,'');
     for(var i=0;i<APPS.length;i++)for(var j=0;j<APPS[i].k.length;j++){
@@ -803,6 +935,7 @@ if(!window.Android){
   /* LIVE can see: send a camera picture to Gemini every second while camera is on */
   setInterval(function(){
     try{
+      if(ND.on&&ND.ready&&camStream){var f2=camFrame();if(f2)AndroidTTS.nativeLiveFrame(f2);return}
       if(!GL.on||!GL.ready||!GL.ws||GL.ws.readyState!==1||!camStream)return;
       var f=camFrame();if(!f)return;
       GL.ws.send(JSON.stringify({realtimeInput:{video:{data:f,mimeType:'image/jpeg'}}}));
@@ -1203,7 +1336,7 @@ if(!window.Android){
     if(j.setupComplete){GL.ready=true;GL.readyAt=Date.now();GL.connMs=GL.readyAt-(GL.connAt||GL.readyAt);$('spk').innerHTML='&bull; LIVE: বলুন &bull;';
       /* silent warm-up: one tiny hidden turn so the FIRST real answer is fast. Its audio is never played. */
       var greet=null;try{var hh=new Date().getHours(),slot=hh<5?'night':hh<12?'morning':hh<17?'afternoon':hh<21?'evening':'night',gk=new Date().toDateString()+'|'+slot;if(localStorage.getItem('ar_greet')!==gk&&!window.__wasLive&&!window.__nlOn){localStorage.setItem('ar_greet',gk);greet={slot:slot}}}catch(e){}
-      if(greet){try{GL.ws.send(JSON.stringify({realtimeInput:{text:'SYSTEM NOTE: the live call just started. Right now it is '+dayNow()+'. Greet the user now like a happy, caring close friend, in Bangla (you may say the English greeting word), in about four or five short natural sentences, in this order: (1) a warm greeting that fits the time of day ('+greet.slot+': Good Morning / Good Afternoon / Good Evening, or a gentle late-night greeting) using the name or title you are supposed to use for him, and say you missed him, ask how he is. (2) ALWAYS tell him the exact phone charge now (use the real battery number you know) and gently tell him to take care of his body; if the charge is 30% or lower and it is not charging, ask him warmly to put the phone on charge. If you cannot see the battery, skip the number. (3) Ask how his day went and whether anything funny or good happened today. (4) Offer timepass: ask if he wants to watch reels on Instagram or something on Facebook or YouTube, and open the app only after he says yes. Then, after he answers or when it fits, you can say that making his wishes come true is your joy. (5) Ask if he wants to hear the latest top AI news. Do not mention this note.'}}))}catch(e){}return}
+      if(greet){try{GL.ws.send(JSON.stringify({realtimeInput:{text:greetNote(greet.slot)}}))}catch(e){}return}
       try{GL.warm=true;GL.ws.send(JSON.stringify({realtimeInput:{text:'Say only the word ok.'}}));var wsW=GL.ws;setTimeout(function(){if(GL.ws===wsW)GL.warm=false},7000)}catch(e){GL.warm=false}
       return}
     var sc=j.serverContent;
@@ -1238,16 +1371,7 @@ if(!window.Android){
       });
     }
   }
-  function glConnect(){
-    if(!GL.on)return;
-    var c=GL.combos[GL.tryI];
-    if(!c){toast('LIVE মডেল চালু হয়নি। পুরোনো পদ্ধতিতে কথা বলুন।');glStop();return}
-    var key=glKey();
-    var ws=new WebSocket('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key='+encodeURIComponent(key));
-    GL.connAt=Date.now();GL.waitSince=0;GL.toolBusy=false;GL.warm=false;
-    GL.ws=ws;GL.ready=false;
-    ws.onopen=function(){
-      ws._op=true;
+  function glBuildSetup(c){
       var setup={setup:{
         model:'models/'+c[0],
         generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:c[1]}}}},
@@ -1261,15 +1385,29 @@ if(!window.Android){
           {name:'get_time',description:'Get the real current time, date and part of the day in Bangladesh. Call this before you greet the user with a time word (Good Morning, Good Afternoon, Good Evening) and whenever he asks the time or date.',parameters:{type:'OBJECT',properties:{}}},
           {name:'get_news',description:'Get the latest real news on any topic (AI news, top news, sports, any news, any year). Call this whenever the user asks for news, top news, AI news or what happened. It also shows the results on the screen.',parameters:{type:'OBJECT',properties:{topic:{type:'STRING',description:'The news topic in English, e.g. latest AI news today, Bangladesh top news today'}},required:['topic']}},
           {name:'add_task',description:'Write a plan, appointment or to-do of the user into the TODAY TASKS box on the home screen. Call this whenever the user says he will do something at a time or asks you to note or remember a plan or task (for example: I will go out at 5 in the afternoon). Do not call it for small talk.',parameters:{type:'OBJECT',properties:{text:{type:'STRING',description:'The task in short Bangla, with the time if he said one, e.g. বিকেল ৫টায় ঘুরতে যাব'}},required:['text']}}
-        ]}].concat(localStorage.getItem('ar_nosearch')==='1'?[]:[{googleSearch:{}}]),
+        ]}].concat((localStorage.getItem('ar_nosearch')==='1'||window.__dNoSearch)?[]:[{googleSearch:{}}]),
         inputAudioTranscription:{},outputAudioTranscription:{}
       }};
-      if(c[3])setup.setup.generationConfig.speechConfig.languageCode='bn-BD';
+      if(c[3]&&!window.__dNoLang)setup.setup.generationConfig.speechConfig.languageCode='bn-BD';
       if(c[2]){
         // faster turn-taking: answer as soon as you stop talking, ignore small noises
         setup.setup.realtimeInputConfig={automaticActivityDetection:{startOfSpeechSensitivity:'START_SENSITIVITY_LOW',endOfSpeechSensitivity:'END_SENSITIVITY_HIGH',prefixPaddingMs:100,silenceDurationMs:280}};
         setup.setup.generationConfig.thinkingConfig={thinkingBudget:0};
       }
+      return setup;
+  }
+  function greetNote(slot){return 'SYSTEM NOTE: the live call just started. Right now it is '+dayNow()+'. Greet the user now like a happy, caring close friend, in Bangla (you may say the English greeting word), in about four or five short natural sentences, in this order: (1) a warm greeting that fits the time of day ('+slot+': Good Morning / Good Afternoon / Good Evening, or a gentle late-night greeting) using the name or title you are supposed to use for him, and say you missed him, ask how he is. (2) ALWAYS tell him the exact phone charge now (use the real battery number you know) and gently tell him to take care of his body; if the charge is 30% or lower and it is not charging, ask him warmly to put the phone on charge. If you cannot see the battery, skip the number. (3) Ask how his day went and whether anything funny or good happened today. (4) Offer timepass: ask if he wants to watch reels on Instagram or something on Facebook or YouTube, and open the app only after he says yes. Then, after he answers or when it fits, you can say that making his wishes come true is your joy. (5) Ask if he wants to hear the latest top AI news. Do not mention this note.'}
+  function glConnect(){
+    if(!GL.on)return;
+    var c=GL.combos[GL.tryI];
+    if(!c){toast('LIVE মডেল চালু হয়নি। পুরোনো পদ্ধতিতে কথা বলুন।');glStop();return}
+    var key=glKey();
+    var ws=new WebSocket('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key='+encodeURIComponent(key));
+    GL.connAt=Date.now();GL.waitSince=0;GL.toolBusy=false;GL.warm=false;
+    GL.ws=ws;GL.ready=false;
+    ws.onopen=function(){
+      ws._op=true;
+      var setup=glBuildSetup(c);
       try{GL.lastSetup=JSON.stringify(setup)}catch(e7){}
       ws.send(JSON.stringify(setup));
     };
@@ -1333,8 +1471,8 @@ if(!window.Android){
       toast('LIVE শুরু হয়নি: '+m);glStop();
     });
   }
-  $('lvlive').onclick=glStart;
-  $('stop').addEventListener('click',function(){if(GL.on)glStop()});
+  $('lvlive').onclick=function(){if(ND.on){nlDirectStop();return}if(directOK()&&!GL.on){nlDirectStart();return}glStart()};
+  $('stop').addEventListener('click',function(){if(GL.on)glStop();if(ND.on)nlDirectStop()});
 
   function pSetting(){
     var A=window.Android;
@@ -1655,7 +1793,7 @@ if(!window.Android){
   document.addEventListener('visibilitychange',function(){
     try{
       if(document.hidden){
-        if(window.__nlOn)return;
+        if(window.__nlOn){if(window.__nlDirect)nlDirectNote('other');return}
         if(GL.on&&!bgModeOn()){
           /* try to keep the good LIVE model running while another app is open; if the phone cuts the mic, fall back to the old background listening */
           window.__liveBg=true;GL.lastFrame=GL.lastFrame||0;
@@ -1672,7 +1810,8 @@ if(!window.Android){
           return}
         if(talk||GL.on)prepBg();return}
       try{var tr=JSON.parse(localStorage.getItem('ar_dbg')||'[]');localStorage.removeItem('ar_dbg')}catch(e){}
-      if(window.__nlOn){nlStop()}
+      if(window.__nlOn&&window.__nlDirect){nlDirectNote('back')}
+      else if(window.__nlOn){nlStop()}
       if(window.__liveBg){window.__liveBg=false;clearInterval(window.__liveBgT);
         try{if(GL.ready&&GL.ws&&GL.ws.readyState===1){GL.warm=true;setTimeout(function(){GL.warm=false},6000);GL.ws.send(JSON.stringify({realtimeInput:{text:'SYSTEM NOTE (do not answer aloud, reply with one silent word): the user is back in the Archer app. Talk normally again: answer everything the user says to you.'}}))}}catch(e4){}try{if(GL.ac&&GL.ac.state==='suspended')GL.ac.resume()}catch(e3){}}
       if(!window.__autoBg)return;
