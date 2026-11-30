@@ -92,7 +92,7 @@ ul.tasks li.done{color:var(--dim);text-decoration:line-through}
 </head><body><div class="app">
   <div class="hdr">
     <span></span>
-    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v120</small></h1>
+    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v121</small></h1>
     <button class="sq" id="sq" aria-label="Settings">&#9881;</button>
   </div>
   <div class="row3">
@@ -1122,6 +1122,7 @@ if(!window.Android){
         var an=String(args&&args.name||'').trim();
         if(an&&!appByName(an.toLowerCase())&&window.AndroidTTS&&AndroidTTS.hasAppSearch&&AndroidTTS.hasAppSearch()){goUrl('archer://appname/'+encodeURIComponent(an));return 'Opening '+an+' if it is installed on the phone.'}
         var r=reply(an+' খোলো');return r&&r.t?r.t:'done'}
+      if(name==='go_home'){setTimeout(function(){goUrl('archer://home')},700);return 'Going to the home screen now. Say one short sentence that you came to the home screen.'}
       if(name==='add_task'){var tt=String(args&&args.text||'').trim();if(!tt)return 'No task text. Ask the user what to write.';tasks.unshift({t:tt,d:0});if(tasks.length>30)tasks.length=30;save('ar_tasks',tasks);try{drawTasks()}catch(e0){}return 'Saved in TODAY TASKS: '+tt+'. Tell the user in one short sentence that you wrote it in his TODAY TASKS list.'}
       if(name==='set_reminder')return agRunSteps([{'do':'remind',text:args&&args.text,minutes:args&&args.minutes,at:args&&args.at}],'',{live:true});
       if(name==='research')return agRunSteps([{'do':'research',topic:args&&args.topic,compare:!!(args&&args.compare)}],String(args&&args.topic||''),{live:true});
@@ -1204,6 +1205,7 @@ if(!window.Android){
           {name:'call_contact',description:'Phone call a person. Call this when the user asks to call or phone someone, by contact name or by number. Only when you clearly understood who.',parameters:{type:'OBJECT',properties:{who:{type:'STRING',description:'Contact name exactly as the user said it, or the phone number'}},required:['who']}},
           {name:'send_sms',description:'Send a text message (SMS) to a person. Call this when the user asks to message or text someone. Only when you clearly understood both the person and the message.',parameters:{type:'OBJECT',properties:{who:{type:'STRING',description:'Contact name exactly as the user said it, or the phone number'},text:{type:'STRING',description:'The message text to send, in the language the user dictated'}},required:['who','text']}},
           {name:'play_youtube',description:'Search and play a song or video on YouTube',parameters:{type:'OBJECT',properties:{song:{type:'STRING',description:'Song or video name'}},required:['song']}},
+          {name:'go_home',description:'Go to the phone home screen. Call this when the user says go home, home screen, or asks to leave the current app and show the home screen.',parameters:{type:'OBJECT',properties:{}}},
           {name:'add_task',description:'Write a plan, appointment or to-do of the user into the TODAY TASKS box on the home screen. Call this whenever the user says he will do something at a time or asks you to note or remember a plan or task (for example: I will go out at 5 in the afternoon). Do not call it for small talk.',parameters:{type:'OBJECT',properties:{text:{type:'STRING',description:'The task in short Bangla, with the time if he said one, e.g. বিকেল ৫টায় ঘুরতে যাব'}},required:['text']}}
         ]}].concat(localStorage.getItem('ar_nosearch')==='1'?[]:[{googleSearch:{}}]),
         inputAudioTranscription:{},outputAudioTranscription:{}
