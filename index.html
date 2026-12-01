@@ -37,8 +37,9 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(-
 .tr a{display:inline-block;margin-top:4px;padding:6px 12px;border-radius:999px;background:var(--edge);color:#02140a;font:700 12px var(--display);text-decoration:none}
 .stage{position:relative;aspect-ratio:460/255;margin-top:calc(var(--u)*36)}
 .stage svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#lines{z-index:2;filter:drop-shadow(0 0 calc(var(--u)*3) rgba(255,255,255,.35))}
 .node{position:absolute;left:calc(var(--u)*-2);width:26.7%;height:16.9%;display:flex;align-items:center;gap:calc(var(--u)*7);padding:0 calc(var(--u)*7) 0 calc(var(--u)*5);font:700 calc(var(--u)*11) var(--display);letter-spacing:.04em;background:rgba(2,16,8,.92);border:calc(var(--u)*3) solid;border-radius:999px;cursor:pointer;color:var(--white);white-space:nowrap}
-.node i{width:calc(var(--u)*30);height:calc(var(--u)*30);display:grid;place-items:center;flex:none}.node i svg{position:static;inset:auto;display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 3px currentColor)}
+.node i{width:calc(var(--u)*30);height:calc(var(--u)*30);border-radius:50%;border:calc(var(--u)*2.4) solid currentColor;box-sizing:border-box;background:radial-gradient(circle,rgba(255,255,255,.14),rgba(0,0,0,.25));box-shadow:inset 0 0 calc(var(--u)*7) currentColor,0 0 calc(var(--u)*6) currentColor;display:grid;place-items:center;flex:none}.node i svg{position:static;inset:auto;display:block;width:62%;height:62%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 3px currentColor)}
 .n-memory{top:2.7%;border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 calc(var(--u)*10) rgba(39,227,255,.5)}
 .n-chat{top:27.8%;border-color:var(--orange);color:var(--orange);box-shadow:0 0 calc(var(--u)*10) rgba(255,154,46,.5)}
 .n-soul{top:52.5%;border-color:#d9dfdc;color:#d9dfdc;box-shadow:0 0 calc(var(--u)*10) rgba(233,245,238,.35)}
@@ -95,7 +96,7 @@ ul.tasks li.done{color:var(--dim);text-decoration:line-through}
 </head><body><div class="app">
   <div class="hdr">
     <button class="sq nb" id="nbtn" aria-label="News"><i></i>LOG</button>
-    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v153</small></h1>
+    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v154</small></h1>
     <button class="sq" id="sq" aria-label="Settings">&#9881;</button>
   </div>
   <div class="row3">
@@ -1935,7 +1936,7 @@ if(!window.Android){
 
   function lines(){
     var st=$('stage').getBoundingClientRect(),svg=$('lines'),u=st.width/460;svg.setAttribute('viewBox','0 0 '+st.width+' '+st.height);
-    var orb=$('orb').getBoundingClientRect(),tx=orb.left-st.left+6,cy=orb.top-st.top+orb.height/2;
+    var orb=$('orb').getBoundingClientRect(),tx=orb.left-st.left+orb.width*0.07,cy=orb.top-st.top+orb.height/2;
     var cols={memory:'#27e3ff',chat:'#ff9a2e',soul:'#e9f5ee',setting:'#1fe86b'},h='';
     Array.prototype.forEach.call(document.querySelectorAll('.node'),function(n,i){
       var r=n.getBoundingClientRect(),x=r.right-st.left,y=r.top-st.top+r.height/2,ty=cy+[-19,-12,-1,8][i]*u,bx=x+[38,38,22,20][i]*u,dy=ty-y,sg=dy<0?-1:1,rr=Math.min(15*u,Math.abs(dy)/2),d=Math.abs(dy)<2?'M'+x+' '+y+' H'+tx:'M'+x+' '+y+' H'+(bx-rr)+' Q'+bx+' '+y+' '+bx+' '+(y+sg*rr)+' V'+(ty-sg*rr)+' Q'+bx+' '+ty+' '+(bx+rr)+' '+ty+' H'+tx;
