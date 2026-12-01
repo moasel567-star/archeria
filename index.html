@@ -95,7 +95,7 @@ ul.tasks li.done{color:var(--dim);text-decoration:line-through}
 </head><body><div class="app">
   <div class="hdr">
     <button class="sq nb" id="nbtn" aria-label="News"><i></i>LOG</button>
-    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v150</small></h1>
+    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v151</small></h1>
     <button class="sq" id="sq" aria-label="Settings">&#9881;</button>
   </div>
   <div class="row3">
@@ -1568,9 +1568,35 @@ if(!window.Android){
     camFacing=facing||camFacing;
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('এই ব্রাউজারে ক্যামেরা চলে না, Chrome ব্যবহার করুন');return}
     camOff(true);
-    navigator.mediaDevices.getUserMedia({video:{facingMode:camFacing},audio:false}).then(function(s){
-      camStream=s;var v=$('pv');v.srcObject=s;try{v.play()}catch(e){}camUI(true);
-    }).catch(function(){toast('ক্যামেরার অনুমতি দিন (Allow)')});
+    var want=camFacing;
+    function open(c){return navigator.mediaDevices.getUserMedia({video:c,audio:false})}
+    function done(s){camStream=s;var v=$('pv');v.srcObject=s;try{v.play()}catch(e){}camUI(true)}
+    function byDevice(){
+      /* some phones refuse the facingMode word: pick the lens by its own id instead */
+      return navigator.mediaDevices.enumerateDevices().then(function(ds){
+        var cams=ds.filter(function(d){return d.kind==='videoinput'});
+        var back=cams.filter(function(d){return /back|rear|environment|0$/i.test(d.label||'')});
+        var front=cams.filter(function(d){return /front|user|1$/i.test(d.label||'')});
+        var pick=want==='user'?(front[0]||cams[cams.length-1]):(back[0]||cams[0]);
+        if(!pick||!pick.deviceId)throw new Error('no device');
+        return open({deviceId:{exact:pick.deviceId}});
+      });
+    }
+    /* wait a moment so the other lens is really released, then try 4 ways */
+    setTimeout(function(){
+      open({facingMode:{exact:want}})
+        .catch(function(e1){try{nlog('cam exact '+(e1&&e1.name))}catch(x){}return open({facingMode:want})})
+        .catch(function(e2){try{nlog('cam plain '+(e2&&e2.name))}catch(x){}return byDevice()})
+        .catch(function(e3){try{nlog('cam device '+(e3&&(e3.name||e3.message)))}catch(x){}return open({facingMode:{ideal:want},width:{ideal:640}})})
+        .then(done)
+        .catch(function(e4){
+          var nm=String(e4&&e4.name||e4||'');try{nlog('cam FAIL '+nm)}catch(x){}
+          if(want!=='user'){
+            toast('পিছনের ক্যামেরা চালু হলো না ('+nm+')। সামনের ক্যামেরায় ফিরছি');camFacing='user';
+            open({facingMode:'user'}).then(done).catch(function(){camUI(false)});
+          }else toast(/NotAllowed|Permission/i.test(nm)?'ক্যামেরার অনুমতি দিন (Allow)':'ক্যামেরা চালু হলো না ('+nm+')');
+        });
+    },350);
   }
   function camFrame(){
     try{
