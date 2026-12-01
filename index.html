@@ -93,7 +93,7 @@ ul.tasks li.done{color:var(--dim);text-decoration:line-through}
 </head><body><div class="app">
   <div class="hdr">
     <button class="sq nb" id="nbtn" aria-label="News"><i></i>LOG</button>
-    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v138</small></h1>
+    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v139</small></h1>
     <button class="sq" id="sq" aria-label="Settings">&#9881;</button>
   </div>
   <div class="row3">
@@ -699,6 +699,7 @@ if(!window.Android){
   function reply(q){
     var s=q.toLowerCase();
     var oc=ownerCmd(q);if(oc)return oc;
+    if(/কণ্ঠ বদল|গলা বদল|voice change/i.test(q)){var gi=0;try{gi=(GV_ALL.indexOf(localStorage.getItem('ar_gv')||'Aoede')+1)%GV_ALL.length;localStorage.setItem('ar_gv',GV_ALL[gi]);localStorage.removeItem('ar_glm2')}catch(e){}return{t:'LIVE কণ্ঠ এখন: '+GV_ALL[gi]+'। LIVE বন্ধ করে আবার চালু করে শুনুন। পছন্দ না হলে আবার লিখুন: কণ্ঠ বদল'}}
     if(/লাইভ লগ|live log/i.test(q)){setTimeout(function(){try{open('<h2>LIVE LOG</h2><div style="font-size:12.5px;line-height:1.5;word-break:break-all">'+(NLOG.length?NLOG.slice().reverse().map(function(x){return'<div style="margin-bottom:5px">'+esc(x)+'</div>'}).join(''):'খালি')+'</div>')}catch(e){}},300);return{t:'লগ খুলছি…'}}
     if(/কণ্ঠ তালিকা|voice list/i.test(q)&&window.AndroidTTS&&AndroidTTS.voiceNames)return{t:'বাংলা কণ্ঠ: '+AndroidTTS.voiceNames()};
     var pc=phoneCmd(q,s);if(pc)return pc;
@@ -868,7 +869,8 @@ if(!window.Android){
       return ms.slice(0,3);
     });
   }
-  function glVoices(){return ['Achernar','Kore']}
+  var GV_ALL=['Aoede','Kore','Leda','Zephyr','Achernar','Autonoe','Callirrhoe','Despina'];
+  function glVoices(){var g='Aoede';try{g=localStorage.getItem('ar_gv')||'Aoede'}catch(e){}var r=[g];['Achernar','Kore'].forEach(function(x){if(r.indexOf(x)<0)r.push(x)});return r}
   try{if(!localStorage.getItem('ar_fix117')){localStorage.removeItem('ar_nolang');localStorage.removeItem('ar_nosearch');localStorage.setItem('ar_fix117','1')}}catch(e){}
   function dayNow(){var d=new Date(),h=d.getHours(),m=d.getMinutes(),hh=(h<10?'0':'')+h+':'+(m<10?'0':'')+m,en,bn;
     if(h<5){en='a gentle late-night greeting (no Good Morning)';bn='গভীর রাত'}else if(h<12){en='Good Morning';bn='সকাল'}else if(h<17){en='Good Afternoon';bn=h<15?'দুপুর':'বিকেল'}else if(h<21){en='Good Evening';bn='সন্ধ্যা'}else{en='Good Night / a late-evening greeting';bn='রাত'}
