@@ -14,6 +14,8 @@ body{margin:0;background:linear-gradient(180deg,#0f4a16 0%,#0a2c0e 22%,#041206 5
 .hdr{display:grid;grid-template-columns:calc(var(--u)*60) 1fr calc(var(--u)*48);align-items:center;height:calc(var(--u)*48)}
 .hdr h1{margin:0;text-align:center;font:700 calc(var(--u)*14) var(--display);letter-spacing:.12em;display:flex;gap:calc(var(--u)*9);align-items:center;justify-content:center;white-space:nowrap}
 .hdr h1 small{font-size:calc(var(--u)*8);color:var(--dim);letter-spacing:0}
+.hdr h1{color:#1fe86b;text-shadow:0 0 calc(var(--u)*7) rgba(31,232,107,.38)}
+.hdr h1 small{text-shadow:none}
 .logo{width:calc(var(--u)*17);height:calc(var(--u)*17)}
 .sq.nb{justify-self:start;width:auto;min-width:calc(var(--u)*54);height:calc(var(--u)*30);padding:0 calc(var(--u)*9);display:flex;align-items:center;gap:calc(var(--u)*5);border-radius:calc(var(--u)*8);background:rgba(31,232,107,.14);border:1px solid #1fe86b;color:#35f08a;font:700 calc(var(--u)*11) var(--display);letter-spacing:.06em}.sq.nb i{width:calc(var(--u)*7);height:calc(var(--u)*7);border-radius:50%;background:#1fe86b;display:block}
 .sq{width:calc(var(--u)*48);height:calc(var(--u)*48);border-radius:calc(var(--u)*11);border:0;background:var(--edge);color:#04140a;font-size:calc(var(--u)*26);line-height:1;cursor:pointer;justify-self:end;display:grid;place-items:center;padding:0}
@@ -93,7 +95,7 @@ ul.tasks li.done{color:var(--dim);text-decoration:line-through}
 </head><body><div class="app">
   <div class="hdr">
     <button class="sq nb" id="nbtn" aria-label="News"><i></i>LOG</button>
-    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v146</small></h1>
+    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v147</small></h1>
     <button class="sq" id="sq" aria-label="Settings">&#9881;</button>
   </div>
   <div class="row3">
