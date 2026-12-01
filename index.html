@@ -95,7 +95,7 @@ ul.tasks li.done{color:var(--dim);text-decoration:line-through}
 </head><body><div class="app">
   <div class="hdr">
     <button class="sq nb" id="nbtn" aria-label="News"><i></i>LOG</button>
-    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v149</small></h1>
+    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v150</small></h1>
     <button class="sq" id="sq" aria-label="Settings">&#9881;</button>
   </div>
   <div class="row3">
@@ -450,7 +450,11 @@ if(!window.Android){
     var su='https://www.youtube.com/results?search_query='+encodeURIComponent(qq);
     return 'intent:#Intent;action=android.media.action.MEDIA_PLAY_FROM_SEARCH;package=com.google.android.youtube;S.query='+encodeURIComponent(qq)+';S.android.intent.extra.focus=vnd.android.cursor.item%2F*;S.browser_fallback_url='+encodeURIComponent(su)+';end';
   }
-  function ytReply(t,app){setTimeout(function(){say('ai',t,app||null);speak(t)},200)}
+  function ytReply(t,app){setTimeout(function(){say('ai',t,app||null);
+    /* the phone voice used to read the whole English video title aloud (that was the strange boy voice when YouTube opens). In LIVE the call voice already speaks, so stay silent; otherwise say only a short Bangla line */
+    var live=false;try{live=!!((typeof ND!=='undefined'&&ND.on)||(GL&&GL.on))}catch(e0){}
+    if(live)return;
+    speak(/^পেয়েছি:/.test(String(t))?'পেয়েছি। চালাচ্ছি।':t)},200)}
   // Looks the song up with the YouTube Data API (only when the user saved a key); plays the exact first video.
   function ytApiPlay(qq){
     var k=ytKey(),su='https://www.youtube.com/results?search_query='+encodeURIComponent(qq);
