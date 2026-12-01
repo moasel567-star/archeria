@@ -93,7 +93,7 @@ ul.tasks li.done{color:var(--dim);text-decoration:line-through}
 </head><body><div class="app">
   <div class="hdr">
     <button class="sq nb" id="nbtn" aria-label="News"><i></i>LOG</button>
-    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v139</small></h1>
+    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v140</small></h1>
     <button class="sq" id="sq" aria-label="Settings">&#9881;</button>
   </div>
   <div class="row3">
@@ -871,6 +871,7 @@ if(!window.Android){
   }
   var GV_ALL=['Aoede','Kore','Leda','Zephyr','Achernar','Autonoe','Callirrhoe','Despina'];
   function glVoices(){var g='Aoede';try{g=localStorage.getItem('ar_gv')||'Aoede'}catch(e){}var r=[g];['Achernar','Kore'].forEach(function(x){if(r.indexOf(x)<0)r.push(x)});return r}
+  try{if(!localStorage.getItem('ar_fix139')){localStorage.removeItem('ar_nolang');localStorage.removeItem('ar_nosearch');localStorage.setItem('ar_fix139','1')}}catch(e){}
   try{if(!localStorage.getItem('ar_fix117')){localStorage.removeItem('ar_nolang');localStorage.removeItem('ar_nosearch');localStorage.setItem('ar_fix117','1')}}catch(e){}
   function dayNow(){var d=new Date(),h=d.getHours(),m=d.getMinutes(),hh=(h<10?'0':'')+h+':'+(m<10?'0':'')+m,en,bn;
     if(h<5){en='a gentle late-night greeting (no Good Morning)';bn='গভীর রাত'}else if(h<12){en='Good Morning';bn='সকাল'}else if(h<17){en='Good Afternoon';bn=h<15?'দুপুর':'বিকেল'}else if(h<21){en='Good Evening';bn='সন্ধ্যা'}else{en='Good Night / a late-evening greeting';bn='রাত'}
@@ -1408,7 +1409,7 @@ if(!window.Android){
       }
       return setup;
   }
-  function greetNote(slot){return 'SYSTEM NOTE: the live call just started. Right now it is '+dayNow()+'. Greet the user now like a happy, caring close friend, in Bangla (you may say the English greeting word), in about four or five short natural sentences, in this order: (1) a warm greeting that fits the time of day ('+slot+': Good Morning / Good Afternoon / Good Evening, or a gentle late-night greeting) using the name or title you are supposed to use for him, and say you missed him, ask how he is. (2) ALWAYS tell him the exact phone charge now (use the real battery number you know) and gently tell him to take care of his body; if the charge is 30% or lower and it is not charging, ask him warmly to put the phone on charge. If you cannot see the battery, skip the number. (3) Ask how his day went and whether anything funny or good happened today. (4) Offer timepass: ask if he wants to watch reels on Instagram or something on Facebook or YouTube, and open the app only after he says yes. Then, after he answers or when it fits, you can say that making his wishes come true is your joy. (5) Ask if he wants to hear the latest top AI news. Do not mention this note.'}
+  function greetNote(slot){return 'SYSTEM NOTE: LANGUAGE RULE FIRST: speak this whole greeting ONLY in Bangla (Bengali language). Every sentence must be Bangla, say the numbers in Bangla words too. Do NOT say any English sentence; at most the single English greeting word may stay English. The live call just started. Right now it is '+dayNow()+'. Greet the user now like a happy, caring close friend, in Bangla (you may say the English greeting word), in about four or five short natural sentences, in this order: (1) a warm greeting that fits the time of day ('+slot+': Good Morning / Good Afternoon / Good Evening, or a gentle late-night greeting) using the name or title you are supposed to use for him, and say you missed him, ask how he is. (2) ALWAYS tell him the exact phone charge now (use the real battery number you know) and gently tell him to take care of his body; if the charge is 30% or lower and it is not charging, ask him warmly to put the phone on charge. If you cannot see the battery, skip the number. (3) Ask how his day went and whether anything funny or good happened today. (4) Offer timepass: ask if he wants to watch reels on Instagram or something on Facebook or YouTube, and open the app only after he says yes. Then, after he answers or when it fits, you can say that making his wishes come true is your joy. (5) Ask if he wants to hear the latest top AI news. Do not mention this note.'}
   function glConnect(){
     if(!GL.on)return;
     var c=GL.combos[GL.tryI];
