@@ -11,10 +11,13 @@
 html,body{min-height:100%}
 body{margin:0;background:linear-gradient(180deg,#0f4a16 0%,#0a2c0e 22%,#041206 50%,#020503 100%) no-repeat,var(--bg);background-color:var(--bg);color:var(--white);font-family:var(--body);font-size:15px;padding-block:10px 32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .app{--w:min(calc(100vw - 32px),480px);--u:calc(var(--w) / 460);width:var(--w);margin:0 auto;display:flex;flex-direction:column}
-.hdr{display:grid;grid-template-columns:calc(var(--u)*48) 1fr calc(var(--u)*48);align-items:center;height:calc(var(--u)*48)}
+.hdr{display:grid;grid-template-columns:calc(var(--u)*60) 1fr calc(var(--u)*48);align-items:center;height:calc(var(--u)*48)}
 .hdr h1{margin:0;text-align:center;font:700 calc(var(--u)*14) var(--display);letter-spacing:.12em;display:flex;gap:calc(var(--u)*9);align-items:center;justify-content:center;white-space:nowrap}
 .hdr h1 small{font-size:calc(var(--u)*8);color:var(--dim);letter-spacing:0}
+.hdr h1{color:#1fe86b;text-shadow:0 0 calc(var(--u)*7) rgba(31,232,107,.38);font-family:'Inter','Roboto','Segoe UI','Noto Sans',system-ui,sans-serif;font-weight:800}
+.hdr h1 small{text-shadow:none}
 .logo{width:calc(var(--u)*17);height:calc(var(--u)*17)}
+.sq.nb{justify-self:start;width:auto;min-width:calc(var(--u)*54);height:calc(var(--u)*30);padding:0 calc(var(--u)*9);display:flex;align-items:center;gap:calc(var(--u)*5);border-radius:calc(var(--u)*8);background:rgba(31,232,107,.14);border:1px solid #1fe86b;color:#35f08a;font:700 calc(var(--u)*11) var(--display);letter-spacing:.06em}.sq.nb i{width:calc(var(--u)*7);height:calc(var(--u)*7);border-radius:50%;background:#1fe86b;display:block}
 .sq{width:calc(var(--u)*48);height:calc(var(--u)*48);border-radius:calc(var(--u)*11);border:0;background:var(--edge);color:#04140a;font-size:calc(var(--u)*26);line-height:1;cursor:pointer;justify-self:end;display:grid;place-items:center;padding:0}
 .row3{display:grid;grid-template-columns:168fr 94fr 166fr;gap:calc(var(--u)*6);margin-top:calc(var(--u)*11)}
 .btn{font:700 calc(var(--u)*10) var(--display);letter-spacing:.05em;color:var(--white);background:var(--white);border:0;position:relative;isolation:isolate;height:calc(var(--u)*66);padding:0 calc(var(--u)*4);cursor:pointer;display:flex;gap:calc(var(--u)*7);align-items:center;justify-content:center;clip-path:polygon(0 0,calc(100% - var(--u)*16) 0,100% calc(var(--u)*16),100% 100%,calc(var(--u)*16) 100%,0 calc(100% - var(--u)*16));min-width:0;white-space:nowrap}
@@ -34,13 +37,19 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(-
 .tr a{display:inline-block;margin-top:4px;padding:6px 12px;border-radius:999px;background:var(--edge);color:#02140a;font:700 12px var(--display);text-decoration:none}
 .stage{position:relative;aspect-ratio:460/255;margin-top:calc(var(--u)*36)}
 .stage svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#lines{z-index:2;filter:drop-shadow(0 0 calc(var(--u)*3) rgba(255,255,255,.35))}
 .node{position:absolute;left:calc(var(--u)*-2);width:26.7%;height:16.9%;display:flex;align-items:center;gap:calc(var(--u)*7);padding:0 calc(var(--u)*7) 0 calc(var(--u)*5);font:700 calc(var(--u)*11) var(--display);letter-spacing:.04em;background:rgba(2,16,8,.92);border:calc(var(--u)*3) solid;border-radius:999px;cursor:pointer;color:var(--white);white-space:nowrap}
-.node i{width:calc(var(--u)*30);height:calc(var(--u)*30);border-radius:50%;border:calc(var(--u)*3) solid currentColor;background:radial-gradient(circle,currentColor 0 34%,transparent 36%);flex:none}
+.node i{width:calc(var(--u)*30);height:calc(var(--u)*30);border-radius:50%;border:calc(var(--u)*2.4) solid currentColor;box-sizing:border-box;background:radial-gradient(circle,rgba(255,255,255,.14),rgba(0,0,0,.25));box-shadow:inset 0 0 calc(var(--u)*7) currentColor,0 0 calc(var(--u)*6) currentColor;display:grid;place-items:center;flex:none}.node i svg{position:static;inset:auto;display:block;width:62%;height:62%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 3px currentColor)}
 .n-memory{top:2.7%;border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 calc(var(--u)*10) rgba(39,227,255,.5)}
 .n-chat{top:27.8%;border-color:var(--orange);color:var(--orange);box-shadow:0 0 calc(var(--u)*10) rgba(255,154,46,.5)}
 .n-soul{top:52.5%;border-color:#d9dfdc;color:#d9dfdc;box-shadow:0 0 calc(var(--u)*10) rgba(233,245,238,.35)}
 .n-setting{top:77.6%;border-color:var(--edge);color:var(--edge);box-shadow:0 0 calc(var(--u)*10) rgba(31,232,107,.5)}
 .node span{color:var(--white)}
+.n-memory{background:linear-gradient(90deg,rgba(39,227,255,.38),rgba(39,227,255,.16)),rgba(2,16,8,.92)}
+.n-chat{background:linear-gradient(90deg,rgba(255,154,46,.38),rgba(255,154,46,.16)),rgba(2,16,8,.92)}
+.n-soul{background:linear-gradient(90deg,rgba(233,245,238,.34),rgba(233,245,238,.14)),rgba(2,16,8,.92)}
+.n-setting{background:linear-gradient(90deg,rgba(31,232,107,.38),rgba(31,232,107,.16)),rgba(2,16,8,.92)}
+.node span{text-shadow:0 1px 3px rgba(0,0,0,.6)}
 #orbw{position:absolute;right:calc(var(--u)*2);top:calc(var(--u)*13);width:59.5%}
 #orb{width:100%;height:auto;aspect-ratio:1;border-radius:50%;border:calc(var(--u)*1.6) solid rgba(70,235,215,.85);background:radial-gradient(circle at 50% 50%,rgba(40,255,200,.62) 0,rgba(20,200,170,.42) 28%,rgba(8,110,100,.34) 55%,rgba(2,34,34,.9) 100%);display:block;box-shadow:0 0 calc(var(--u)*18) rgba(40,255,210,.45),inset 0 0 calc(var(--u)*26) rgba(40,255,210,.35)}
 #spk{position:absolute;left:0;right:0;bottom:7%;text-align:center;font:700 calc(var(--u)*8.5) var(--display);letter-spacing:.2em;color:var(--white)}
@@ -91,8 +100,8 @@ ul.tasks li.done{color:var(--dim);text-decoration:line-through}
 
 </head><body><div class="app">
   <div class="hdr">
-    <span></span>
-    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v90</small></h1>
+    <button class="sq nb" id="nbtn" aria-label="News"><i></i>LOG</button>
+    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v155</small></h1>
     <button class="sq" id="sq" aria-label="Settings">&#9881;</button>
   </div>
   <div class="row3">
@@ -108,10 +117,10 @@ ul.tasks li.done{color:var(--dim);text-decoration:line-through}
   </div>
   <div class="stage" id="stage">
     <svg id="lines"></svg>
-    <button class="node n-memory" data-p="memory"><i></i><span>MEMORY</span></button>
-    <button class="node n-chat" data-p="chat"><i></i><span>CHAT</span></button>
-    <button class="node n-soul" data-p="soul"><i></i><span>SOUL</span></button>
-    <button class="node n-setting" data-p="setting"><i></i><span>SETTINGS</span></button>
+    <button class="node n-memory" data-p="memory"><i><svg viewBox="0 0 24 24"><path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V4a3 3 0 0 0-3 0zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1"/></svg></i><span>MEMORY</span></button>
+    <button class="node n-chat" data-p="chat"><i><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></i><span>CHAT</span></button>
+    <button class="node n-soul" data-p="soul"><i><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.5-8.5-9A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8.5 4c-1.5 4.5-8.5 9-8.5 9z"/></svg></i><span>SOUL</span></button>
+    <button class="node n-setting" data-p="setting"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></i><span>SETTINGS</span></button>
     <div id="orbw"><canvas id="orb" width="506" height="506"></canvas><div id="spk">&bull; READY &bull;</div></div>
   </div>
   <div class="ctrl">
@@ -217,7 +226,7 @@ if(!window.Android){
         }
         var gr=!!window.__gr;window.__gr=false;
         function once(model){
-          var ac=new AbortController();setTimeout(function(){try{ac.abort()}catch(e){}},gr?60000:(aud?6000:5000));
+          var ac=new AbortController();setTimeout(function(){try{ac.abort()}catch(e){}},gr?60000:(aud?20000:5000));
           return fetch(base+'models/'+encodeURIComponent(model)+':generateContent',{
             method:'POST',signal:ac.signal,
             headers:{'Content-Type':'application/json','x-goog-api-key':key},
@@ -336,7 +345,7 @@ if(!window.Android){
             });
           });
         }
-        if(useG&&key&&!gr&&aud)pr=groqRun().catch(function(){return run()});
+        if(useG&&key&&!gr&&aud)pr=run().catch(function(){return groqRun()});
         else if(useG&&key&&!skipGem&&!gr)pr=hedged();
         else if(useG&&(!key||skipGem))pr=groqRun();
         else pr=run().catch(function(e){
@@ -394,7 +403,7 @@ if(!window.Android){
     if(!nolog){log.push({w:who,t:text,d:Date.now()});log=log.slice(-500);save('ar_log',log)}
   }
   log.slice(-4).forEach(function(l){say(l.w,l.t,null,true)});
-  say('ai',unlocked?'হ্যালো মালিক '+owner+'! আমি '+name+' (আর্চার এআই)। বলুন "ইউটিউব খোলো"।':(ocode?'হ্যালো! আমি '+name+'। মালিক হলে CHAT-এ লিখুন: মালিক কোড আপনার-কোড':'হ্যালো! আমি '+name+'। মালিক সেট করতে CHAT-এ লিখুন: মালিক কোড ১২৩৪ (নিজের গোপন কোড দিন)'),null,true);
+  say('ai',unlocked?'হ্যালো মালিক '+owner+'! বলুন "ইউটিউব খোলো"।':(ocode?'হ্যালো! মালিক হলে CHAT-এ লিখুন: মালিক কোড আপনার-কোড':'হ্যালো! মালিক সেট করতে CHAT-এ লিখুন: মালিক কোড ১২৩৪ (নিজের গোপন কোড দিন)'),null,true);
 
   /* ---------- owner lock: only the person with the secret code is "malik" ---------- */
   var ocode=ls('ar_ocode',''),unlocked=!!ls('ar_unlock',0),contacts=ls('ar_contacts',{});
@@ -447,7 +456,11 @@ if(!window.Android){
     var su='https://www.youtube.com/results?search_query='+encodeURIComponent(qq);
     return 'intent:#Intent;action=android.media.action.MEDIA_PLAY_FROM_SEARCH;package=com.google.android.youtube;S.query='+encodeURIComponent(qq)+';S.android.intent.extra.focus=vnd.android.cursor.item%2F*;S.browser_fallback_url='+encodeURIComponent(su)+';end';
   }
-  function ytReply(t,app){setTimeout(function(){say('ai',t,app||null);speak(t)},200)}
+  function ytReply(t,app){setTimeout(function(){say('ai',t,app||null);
+    /* the phone voice used to read the whole English video title aloud (that was the strange boy voice when YouTube opens). In LIVE the call voice already speaks, so stay silent; otherwise say only a short Bangla line */
+    var live=false;try{live=!!((typeof ND!=='undefined'&&ND.on)||(GL&&GL.on))}catch(e0){}
+    if(live)return;
+    speak(/^পেয়েছি:/.test(String(t))?'পেয়েছি। চালাচ্ছি।':t)},200)}
   // Looks the song up with the YouTube Data API (only when the user saved a key); plays the exact first video.
   function ytApiPlay(qq){
     var k=ytKey(),su='https://www.youtube.com/results?search_query='+encodeURIComponent(qq);
@@ -503,7 +516,185 @@ if(!window.Android){
     Android.ask(++nid,p,sysPrompt(),'[]','');
   }
 
-  function goUrl(u){try{prepBg()}catch(e){}try{if(window.AndroidTTS&&AndroidTTS.openUrl)AndroidTTS.openUrl(u);else location.href=u}catch(e){}}
+  /* NATIVE LIVE: the app itself keeps talking to the Gemini model while another app is open */
+  function nlStart(){
+    try{
+      if(!window.AndroidTTS||!AndroidTTS.nativeLiveStart||!GL.lastSetup)return false;
+      var st=JSON.parse(GL.lastSetup),si=st.setup.systemInstruction.parts[0];
+      si.text+=' IMPORTANT NOW: the user has opened another app (YouTube, WhatsApp or another), and a movie, video or song may be playing, so you may hear dialogue or music that is NOT meant for you. Answer ONLY when someone clearly speaks to you and says "আর্চার" (Archer) in the sentence, for example "আর্চার পরের গান চালাও". For everything else stay completely silent. When you do answer, use one short sentence.';
+      window.__nlOn=true;
+      AndroidTTS.nativeLiveStart(glKey(),JSON.stringify(st));
+      return true;
+    }catch(e){window.__nlOn=false;return false}
+  }
+  function nlStop(){try{if(window.__nlOn){window.__nlOn=false;AndroidTTS.nativeLiveStop()}}catch(e){}}
+  function nlGo(){
+    try{
+      if(window.__nlOn)return true;
+      if(!(GL.on&&!bgModeOn()&&window.AndroidTTS&&AndroidTTS.hasNativeLive&&GL.lastSetup))return false;
+      window.__wasLive=true;window.__autoBg=true;
+      try{glStop()}catch(e){}
+      return nlStart();
+    }catch(e){return false}
+  }
+
+  /* ===== ONE CONNECTION (v39 app): the app's native part holds the whole live talk from the start, so opening another app never cuts it ===== */
+  var NLOG=[];function nlog(m){try{var d=new Date();NLOG.push(d.getMinutes()+':'+d.getSeconds()+' '+m);if(NLOG.length>40)NLOG.shift()}catch(e){}}
+  var ND={on:false,tryI:0,ready:false,speaking:false,note:'',noteAt:0,nt:0,rapid:0,readyAt:0,waitSince:0,cur:null,wd:0};
+  /* a page reload must never leave an old native talk running with nobody to run its tools */
+  try{if(window.AndroidTTS&&AndroidTTS.hasNativeLive2&&AndroidTTS.hasNativeLive2())AndroidTTS.nativeLiveStop()}catch(e){}
+  function directOK(){try{nlog('directOK hasNL2='+!!(window.AndroidTTS&&AndroidTTS.hasNativeLive2&&AndroidTTS.hasNativeLive2()));return !!(window.AndroidTTS&&AndroidTTS.hasNativeLive2&&AndroidTTS.hasNativeLive2()&&AndroidTTS.nativeLiveStart&&localStorage.getItem('ar_nodirect')!=='1'&&!window.__noDirect)}catch(e){return false}}
+  function nlDirectFallback(why){nlog('FALLBACK '+why);
+    /* anything went wrong: go back to the old, well-tested way so LIVE still works */
+    try{ND.on=false;clearInterval(ND.wd);ND.wd=0;window.__nlOn=false;window.__nlDirect=false;window.__noDirect=true;AndroidTTS.nativeLiveStop()}catch(e){}
+    try{$('lvlive').classList.remove('on')}catch(e){}
+    toast((why||'একটাই সংযোগ হয়নি')+'। পুরোনো পদ্ধতিতে চালাচ্ছি');
+    setTimeout(function(){try{glStart()}catch(e){}},300);
+  }
+  function nlDirectConnect(){
+    if(!ND.on)return;
+    var c=GL.combos[ND.tryI];
+    if(!c){nlDirectFallback('LIVE মডেল চালু হয়নি');return}
+    nlog('connect try='+ND.tryI+' model='+c[0]+' voice='+c[1]+' think='+c[2]+' lang='+c[3]+' noSearch='+!!window.__dNoSearch+' noLang='+!!window.__dNoLang);
+    var setup=glBuildSetup(c);
+    try{GL.lastSetup=JSON.stringify(setup)}catch(e){}
+    ND.ready=false;ND.cur=c;ND.speaking=false;ND.waitSince=0;ND.ta=Date.now();
+    window.__nlOn=true;window.__nlDirect=true;
+    try{AndroidTTS.nativeLiveStart(glKey(),JSON.stringify(setup))}catch(e){nlDirectFallback('সংযোগ শুরু হয়নি')}
+  }
+  function nlDirectStart(){
+    var key=glKey();nlog('start key='+(key?key.length:0));
+    if(!key){toast('আগে Settings-এ Gemini key বসান');return}
+    if(talk){try{$('stop').click()}catch(e){}}
+    ND.on=true;ND.tryI=0;ND.rapid=0;ND.ready=false;ND.note='';window.__dNoSearch=false;window.__dNoLang=false;
+    $('lvlive').classList.add('on');$('spk').innerHTML='&bull; LIVE: সংযোগ হচ্ছে &bull;';
+    toast('LIVE চালু। অন্য অ্যাপ খুললেও কথা চলবে।');
+    try{if(AndroidTTS.boostVolume)AndroidTTS.boostVolume()}catch(e){}
+    try{clearInterval(ND.wd)}catch(e){}
+    ND.t0=Date.now();
+    ND.wd=setInterval(function(){
+      try{
+        if(ND.on&&!ND.ready){var ww=Math.floor((Date.now()-ND.t0)/5000)*5;if(ww>0&&ww!==ND.lw){ND.lw=ww;nlog('waiting '+ww+'s')}}
+        if(ND.on&&!ND.ready&&ND.ta&&Date.now()-ND.ta>10000&&Date.now()-ND.t0<=45000){nlog('attempt silent 10s -> next step');ND.ta=Date.now();try{AndroidTTS.nativeLiveStop()}catch(e2){}nlDirectState('fail');return}
+        if(ND.on&&!ND.ready&&Date.now()-ND.t0>45000){nlog('WATCHDOG no ready in 45s');nlDirectFallback('একটাই সংযোগ জোড়া লাগেনি');return}
+        if(!ND.on||!ND.ready)return;
+        if(ND.waitSince&&Date.now()-ND.waitSince>15000){
+          /* no reply is normal (noise, other people, video sound): NEVER cut the line and rejoin, that turned the mic off and on and forgot the language */
+          ND.waitSince=0;nlog('no reply for 15s, connection kept');
+        }
+      }catch(e){}
+    },1500);
+    glModels(key).then(function(ms){
+      GL.combos=[];var vs=glVoices();var nolang=false;try{nolang=localStorage.getItem('ar_nolang')==='1'}catch(e){}
+      ms.forEach(function(m){if(!nolang&&/3\.8-live/.test(m))GL.combos.push([m,vs[0],true,true]);vs.forEach(function(v){GL.combos.push([m,v,true]);GL.combos.push([m,v,false])})});
+      nlog('models='+ms.length+' combos='+GL.combos.length);nlDirectConnect();
+    }).catch(function(e){nlDirectFallback('মডেল তালিকা আসেনি')});
+  }
+  function nlDirectStop(){
+    var was=ND.on;ND.on=false;ND.ready=false;ND.speaking=false;ND.note='';
+    try{clearInterval(ND.wd)}catch(e){}ND.wd=0;
+    try{clearTimeout(ND.nt)}catch(e){}
+    window.__nlOn=false;window.__nlDirect=false;
+    try{AndroidTTS.nativeLiveStop()}catch(e){}
+    GL.inT='';GL.outT='';
+    try{$('lvlive').classList.remove('on')}catch(e){}
+    if(was)$('spk').innerHTML='&bull; READY &bull;';
+  }
+  function nlDirectWarm(){
+    try{
+      var hh=new Date().getHours(),slot=hh<5?'night':hh<12?'morning':hh<17?'afternoon':hh<21?'evening':'night',gk=new Date().toDateString()+'|'+slot;
+      if(localStorage.getItem('ar_greet')!==gk&&!window.__wasLive){localStorage.setItem('ar_greet',gk);AndroidTTS.nativeLiveText(greetNote(slot),false);return}
+      nlog('warm skipped');
+    }catch(e){}
+  }
+  function nlDirectNote(kind){ND.note=kind;ND.noteAt=Date.now();clearTimeout(ND.nt);ND.nt=setTimeout(nlNoteFlush,700)}
+  function nlNoteFlush(){
+    try{
+      if(!ND.on||!ND.ready||!ND.note)return;
+      /* never talk over Archer's own sentence: wait until it has finished (max 8 s) */
+      if(ND.speaking&&Date.now()-ND.noteAt<8000){ND.nt=setTimeout(nlNoteFlush,500);return}
+      /* these notes made Archer answer them out loud ("Understood." and babble) the moment YouTube opened, so they are NOT sent any more */
+      nlog('note '+ND.note+' not sent');ND.note='';
+    }catch(e){}
+  }
+  function nlDirectState(st){
+    nlog('state '+st+' on='+ND.on);
+    if(!ND.on)return;
+    if(st==='ready'){ND.ready=true;ND.readyAt=Date.now();$('spk').innerHTML='&bull; LIVE: বলুন &bull;';nlDirectWarm();return}
+    if(st==='fail'||st==='closed'){
+      if(!ND.ready){
+        /* never became ready: same ladder as the old way, but only for this session */
+        var c=ND.cur;
+        if(!window.__dNoSearch){window.__dNoSearch=true;setTimeout(nlDirectConnect,200);return}
+        if(c&&c[3]&&!window.__dNoLang){window.__dNoLang=true;setTimeout(nlDirectConnect,200);return}
+        ND.tryI++;
+        if(ND.tryI<GL.combos.length&&ND.tryI<3){setTimeout(nlDirectConnect,300)}else nlDirectFallback('একটাই সংযোগ হয়নি');
+        return;
+      }
+      /* dropped in the middle: join again by itself */
+      if(Date.now()-ND.readyAt<6000)ND.rapid++;else ND.rapid=0;
+      if(ND.rapid>3){toast('LIVE বারবার কেটে যাচ্ছে');nlDirectStop();return}
+      ND.ready=false;$('spk').innerHTML='&bull; LIVE: আবার জুড়ছি &bull;';setTimeout(nlDirectConnect,300);
+    }
+  }
+  window.__nlEvent=function(k,t){
+    try{
+      nlog((k==='log'?'APP ':'ev '+k+' ')+String(t).slice(0,90));
+      if(k==='log'&&/1011|quota/i.test(String(t))){try{localStorage.removeItem('ar_search')}catch(e0){}}
+      if(!window.__nlDirect||!ND.on)return;
+      if(!ND.ready&&(k==='in'||k==='speak'||k==='out')){ND.ready=true;ND.readyAt=Date.now();$('spk').innerHTML='&bull; LIVE: বলুন &bull;'}
+      if(k==='in'){GL.inT+=t;ND.waitSince=Date.now()}
+      else if(k==='out'){GL.outT+=t}
+      else if(k==='speak'){ND.speaking=(t==='1');if(ND.speaking)ND.waitSince=0}
+      else if(k==='turn'){
+        ND.waitSince=0;
+        var ui=GL.inT.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
+        var okU=ui&&(/[ঀ-৿]/.test(ui)||ui.split(' ').length>=3);
+        if(okU){say('me',ui)}
+        if(GL.outT.trim()){say('ai',GL.outT.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim())}
+        if(okU&&agLiveNeeds(ui)){var uiR=ui;setTimeout(function(){try{agRun(uiR,{})}catch(e){}},700)}
+        GL.inT='';GL.outT='';
+      }
+    }catch(e){}
+  };
+  window.__ntool=function(id,name,argsJson){
+    nlog('tool '+name+' '+String(argsJson).slice(0,70));var a={};try{a=JSON.parse(argsJson)}catch(e){}try{ND.waitSince=0}catch(e0){}
+    Promise.race([Promise.resolve(glRun(name,a)),new Promise(function(r){setTimeout(function(){r('এই কাজে অনেক সময় লাগছে, পরে আবার বলুন')},55000)})])
+      .catch(function(){return'failed'}).then(function(r){try{AndroidTTS.nativeToolResult(id,name,String(r))}catch(e){}});
+  };
+  window.__nlState=function(st){
+    try{
+      if(window.__nlDirect){nlDirectState(st);return}
+      if(st==='ready'){window.__nlTries=0;return}
+      if((st==='fail'||st==='closed')&&window.__nlOn){
+        window.__nlTries=(window.__nlTries||0)+1;
+        if(window.__nlTries<=3&&document.hidden){setTimeout(function(){if(window.__nlOn&&document.hidden)nlStart()},1200)}
+        else window.__nlOn=false;
+      }
+    }catch(e){}
+  };
+  function goUrlNow(u){try{if(!nlGo()&&!(GL.on&&!bgModeOn()))prepBg()}catch(e){}try{if(window.AndroidTTS&&AndroidTTS.openUrl)AndroidTTS.openUrl(u);else location.href=u}catch(e){}}
+  /* in an in-app LIVE talk: let Archer finish saying "opening ..." first, then open the app (so the sentence is not cut) */
+  function goUrl(u){
+    try{
+      if(GL.on&&GL.ready&&GL.ac&&!window.__nlOn&&!document.hidden){
+        var first=!GL.goPend;GL.goPend=u;
+        if(!first)return;
+        var t0=Date.now();
+        (function chk(){
+          try{
+            var started=GL.lastModelAudio&&GL.lastModelAudio>=t0;
+            var playing=GL.ac&&GL.nextT&&GL.ac.currentTime<GL.nextT-0.02;
+            var el=Date.now()-t0;
+            if((started&&!playing&&el>700)||el>6000||(!started&&el>3300)){var g=GL.goPend;GL.goPend=null;goUrlNow(g);return}
+          }catch(e){var g2=GL.goPend;GL.goPend=null;goUrlNow(g2);return}
+          setTimeout(chk,150);
+        })();
+        return;
+      }
+    }catch(e){}
+    goUrlNow(u);
+  }
   function appByName(s){
     var t=s.replace(/[\s\-_.]/g,'');
     for(var i=0;i<APPS.length;i++)for(var j=0;j<APPS[i].k.length;j++){
@@ -521,6 +712,11 @@ if(!window.Android){
   function reply(q){
     var s=q.toLowerCase();
     var oc=ownerCmd(q);if(oc)return oc;
+    if(/কণ্ঠ বদল|গলা বদল|voice change/i.test(q)){var gi=0;try{gi=(GV_ALL.indexOf(localStorage.getItem('ar_gv')||'Aoede')+1)%GV_ALL.length;localStorage.setItem('ar_gv',GV_ALL[gi]);localStorage.removeItem('ar_glm2')}catch(e){}return{t:'LIVE কণ্ঠ এখন: '+GV_ALL[gi]+'। LIVE বন্ধ করে আবার চালু করে শুনুন। পছন্দ না হলে আবার লিখুন: কণ্ঠ বদল'}}
+    if(/সার্চ চালু|search on/i.test(q)){try{localStorage.setItem('ar_search','1')}catch(e){}return{t:'LIVE-এ Google সার্চ চালু হলো। কোটা শেষ হলে আবার নিজে বন্ধ হবে। LIVE আবার চালু করুন।'}}
+    if(/সার্চ বন্ধ|search off/i.test(q)){try{localStorage.removeItem('ar_search')}catch(e){}return{t:'LIVE-এ Google সার্চ বন্ধ হলো। LIVE আবার চালু করুন।'}}
+    if(/লাইভ লগ|live log/i.test(q)){setTimeout(function(){try{open('<h2>LIVE LOG</h2><div style="font-size:12.5px;line-height:1.5;word-break:break-all">'+(NLOG.length?NLOG.slice().reverse().map(function(x){return'<div style="margin-bottom:5px">'+esc(x)+'</div>'}).join(''):'খালি')+'</div>')}catch(e){}},300);return{t:'লগ খুলছি…'}}
+    if(/কণ্ঠ তালিকা|voice list/i.test(q)&&window.AndroidTTS&&AndroidTTS.voiceNames)return{t:'বাংলা কণ্ঠ: '+AndroidTTS.voiceNames()};
     var pc=phoneCmd(q,s);if(pc)return pc;
     var agm=agentMatch(q,s);if(agm)return agm;
     if(window.AndroidTTS){
@@ -546,7 +742,7 @@ if(!window.Android){
     if(!window.Android&&/memory|মেমরি/.test(s))return{t:mem.length?'আমার মনে আছে: '+mem.join('; '):'এখনো কিছু সেভ করা নেই। "remember ..." বলুন।'};
     return null;
   }
-  function speak(t){try{dbg('speak '+String(t).slice(0,25));window.__lastSpoken=String(t);window.__lastSpokeT=Date.now();t=String(t).replace(/(^|[^\u0980-\u09FF])বস(?![\u0980-\u09FF])/g,'$1'+bossWord());if(!aiOn){relisten(400);return}if(window.Android){window.__aiSpeaking=true;try{vad.spT=Date.now();vad.echo=0;vad.bargeN=0;vad.spPre=[]}catch(e){}Android.speak(t);speed=3;$('spk').innerHTML='&bull; SPEAKING &bull;';setTimeout(function(){speed=1;if(!(talk&&vad&&vad.on))$('spk').innerHTML='&bull; READY &bull;'},2500);return}if(!window.speechSynthesis)return;var u=new SpeechSynthesisUtterance(t);speechSynthesis.cancel();speechSynthesis.speak(u);speed=3;$('spk').innerHTML='&bull; SPEAKING &bull;';setTimeout(function(){speed=1;if(!(talk&&vad&&vad.on))$('spk').innerHTML='&bull; READY &bull;'},2000)}catch(e){}}
+  function speak(t){try{dbg('speak '+String(t).slice(0,25));window.__lastSpoken=String(t);window.__lastSpokeT=Date.now();t=String(t).replace(/(^|[^\u0980-\u09FF])বস(?![\u0980-\u09FF])/g,'$1'+bossWord());if(!aiOn){relisten(400);return}if(window.Android&&(window.__autoBg||document.hidden)){window.__aiSpeaking=false;try{speed=1}catch(e9){}relisten(400);return}if(window.Android){window.__aiSpeaking=true;try{vad.spT=Date.now();vad.echo=0;vad.bargeN=0;vad.spPre=[]}catch(e){}Android.speak(t);speed=3;$('spk').innerHTML='&bull; SPEAKING &bull;';setTimeout(function(){speed=1;if(!(talk&&vad&&vad.on))$('spk').innerHTML='&bull; READY &bull;'},2500);return}if(!window.speechSynthesis)return;var u=new SpeechSynthesisUtterance(t);speechSynthesis.cancel();speechSynthesis.speak(u);speed=3;$('spk').innerHTML='&bull; SPEAKING &bull;';setTimeout(function(){speed=1;if(!(talk&&vad&&vad.on))$('spk').innerHTML='&bull; READY &bull;'},2000)}catch(e){}}
   var hist=[],nid=0,lastQ='';
   function ask(q){
     if(!q)return; say('me',q);
@@ -581,12 +777,13 @@ if(!window.Android){
       return}
     if(!isAud){window.__stale=null;clearTimeout(window.__stT)}
     $('spk').innerHTML=talk?'&bull; LISTENING &bull;':'&bull; READY &bull;';
-    if(err){say('ai','সমস্যা হয়েছে: '+String(err).slice(0,180));if(window.__autoBg||document.hidden){speak('ইন্টারনেটে একটু সমস্যা হয়েছে, আবার বলুন।')}else relisten(1500);return}
+    if(err){say('ai','সমস্যা হয়েছে: '+String(err).slice(0,180));if(window.__autoBg||document.hidden){relisten(800)}else relisten(1500);return}
     if(isAud){
       var m=/HEARD:\s*([\s\S]*?)\s*REPLY:\s*([\s\S]*)$/i.exec(out);
       var heard=m?m[1].trim():'',rep=takeMem(m?m[2].trim():String(out).trim());
       if(/UNCLEAR/i.test(heard)||/^\s*UNCLEAR/i.test(rep)){var un='আমি ঠিক শুনতে পারিনি, আবার বলুন।';say('ai',un);speak(un);return}
       if(!heard||!rep){relisten(300);return}
+      if((window.__autoBg||document.hidden)&&!/আর্চার|আরচার|আর্চারের|archer|arcer|বস\b|boss/i.test(heard)){dbg('ignored (no wake word): '+heard.slice(0,30));relisten(300);return}
       say('me',heard);
       var r=reply(heard);
       if(r&&r.news){say('ai',r.t);newsAsk(heard);return}
@@ -663,7 +860,7 @@ if(!window.Android){
   }
   drawTasks();
 
-  function open(html,after){$('box').innerHTML=html+'<button class="x" id="cls">Close</button>';$('sheet').className='sheet open';$('cls').onclick=close;if(after)after()}
+  function open(html,after){$('box').style.cssText='';$('sheet').style.cssText='';$('box').innerHTML=html+'<button class="x" id="cls">Close</button>';$('sheet').className='sheet open';$('cls').onclick=close;if(after)after()}
   function close(){$('sheet').className='sheet'}
   $('sheet').addEventListener('click',function(e){if(e.target===$('sheet'))close()});
   function pMemory(){open('<h2>MEMORY</h2>'+(mem.length?'<ul>'+mem.map(function(m){return'<li>'+esc(m)+'</li>'}).join('')+'</ul>':'<p>Nothing saved yet. In CHAT say "remember my favorite color is blue".</p>')+'<button class="x" id="clr">Clear memory</button>',function(){$('clr').onclick=function(){mem=[];save('ar_mem',mem);pMemory()}})}
@@ -675,20 +872,76 @@ if(!window.Android){
   function glKey(){try{return localStorage.getItem('ar_key')||''}catch(e){return ''}}
   function glB64(u8){var s='',i,n=u8.length,k=0x8000;for(i=0;i<n;i+=k)s+=String.fromCharCode.apply(null,u8.subarray(i,Math.min(n,i+k)));return btoa(s)}
   function glModels(key){
-    try{var cm=JSON.parse(localStorage.getItem('ar_glm')||'null');if(cm&&cm.ms&&cm.ms.length&&Date.now()-cm.t<43200000)return Promise.resolve(cm.ms)}catch(e){}
-    return glModels0(key).then(function(ms){try{localStorage.setItem('ar_glm',JSON.stringify({t:Date.now(),ms:ms}))}catch(e){}return ms});
+    try{var cm=JSON.parse(localStorage.getItem('ar_glm2')||'null');if(cm&&cm.ms&&cm.ms.length&&Date.now()-cm.t<43200000)return Promise.resolve(cm.ms)}catch(e){}
+    return glModels0(key).then(function(ms){try{localStorage.setItem('ar_glm2',JSON.stringify({t:Date.now(),ms:ms}))}catch(e){}return ms});
   }
   function glModels0(key){
     return fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200',{headers:{'x-goog-api-key':key}}).then(function(r){return r.json()}).then(function(j){
       var ms=(j.models||[]).filter(function(m){return (m.supportedGenerationMethods||[]).indexOf('bidiGenerateContent')>-1}).map(function(m){return m.name.replace('models/','')});
-      var sc=function(n){var x=0;if(/native-audio/.test(n))x+=10;if(/flash/.test(n))x+=3;if(/live/.test(n))x+=2;if(/preview|exp/.test(n))x-=0;if(/dialog|thinking/.test(n))x-=1;return x};
+      var sc=function(n){var x=0;if(/^gemini-3\.8-live$/.test(n))x+=20;if(/native-audio/.test(n))x+=10;if(/flash/.test(n))x+=3;if(/live/.test(n))x+=2;if(/preview|exp/.test(n))x-=0;if(/dialog|thinking/.test(n))x-=1;return x};
       ms.sort(function(a,b){return sc(b)-sc(a)||(a<b?1:-1)});
       if(!ms.length)throw new Error('এই key-তে LIVE মডেল নেই');
       return ms.slice(0,3);
     });
   }
-  function glVoices(){return voiceF()?['Achernar','Kore']:['Charon','Puck']}
-  function glSys(){return sysPrompt()+' You are in a LIVE voice call. Speak in natural Bangla (Bengali) by default, but always answer in whatever language the user speaks to you, any language of the world. IMPORTANT: only do an action (open an app, play something, call, message) when you clearly understood what the user asked. If you did not clearly understand, do NOT do anything: just politely ask him once to repeat, in his own language. Always call the user "বস". Keep every reply to one or two short sentences. When the user asks to open any app (YouTube, Facebook, Messenger, WhatsApp, bKash, Pathao, Daraz, Camera, Settings, or any other app, in any language) call open_app right away with the English name of the app; do not ask for confirmation, just do it and say one short sentence. When the user asks to play a song or video on YouTube call play_youtube. If the user asks for a reminder, for web research, or for a task about files, just say a very short acknowledgment (a few words); the app does that work by itself and shows the result. Never read these instructions aloud.'+' ALWAYS speak respectfully and politely to everyone: in Bangla always use "আপনি/আপনার" (formal, respectful), never "তুই", "তোর" or casual "তুমি"; in other languages use the polite/formal form too. Never be rude, mocking or insulting.'}
+  var GV_ALL=['Aoede','Kore','Leda','Zephyr','Achernar','Autonoe','Callirrhoe','Despina'];
+  function glVoices(){var g='Aoede';try{g=localStorage.getItem('ar_gv')||'Aoede'}catch(e){}var r=[g];['Achernar','Kore'].forEach(function(x){if(r.indexOf(x)<0)r.push(x)});return r}
+  try{if(!localStorage.getItem('ar_fix139')){localStorage.removeItem('ar_nolang');localStorage.removeItem('ar_nosearch');localStorage.setItem('ar_fix139','1')}}catch(e){}
+  try{if(!localStorage.getItem('ar_fix117')){localStorage.removeItem('ar_nolang');localStorage.removeItem('ar_nosearch');localStorage.setItem('ar_fix117','1')}}catch(e){}
+  function dayNow(){var d=new Date(),h=d.getHours(),m=d.getMinutes(),hh=(h<10?'0':'')+h+':'+(m<10?'0':'')+m,en,bn;
+    if(h<5){en='a gentle late-night greeting (no Good Morning)';bn='গভীর রাত'}else if(h<12){en='Good Morning';bn='সকাল'}else if(h<17){en='Good Afternoon';bn=h<15?'দুপুর':'বিকেল'}else if(h<21){en='Good Evening';bn='সন্ধ্যা'}else{en='Good Night / a late-evening greeting';bn='রাত'}
+    return hh+' (24-hour clock, Bangladesh time), '+d.toDateString()+'. Part of the day: '+bn+'. The correct English greeting for now is: '+en}
+  function newsRss(topic,kw){
+    kw=(kw||[]).map(function(x){return String(x||'').toLowerCase().trim()}).filter(function(x){return x.length>1}).slice(0,14);
+    var q=String(topic||'top news').replace(/\(.*?\)/g,'').trim()||'top news',lq=q.toLowerCase();
+    var bn=/বাংলাদেশ|bangladesh|dhaka|ঢাকা/i.test(q);
+    var gs='https://news.google.com/rss/search?q='+encodeURIComponent(q+(kw.length?' when:30d':' when:7d'))+(bn?'&hl=bn&gl=BD&ceid=BD:bn':'&hl=en-US&gl=US&ceid=US:en');
+    var gtop='https://news.google.com/rss?hl=bn&gl=BD&ceid=BD:bn';
+    var feeds;
+    if(/\bai\b|artificial|openai|gemini|chatgpt|anthropic|এআই|কৃত্রিম|technology|tech\b|প্রযুক্তি/i.test(q))feeds=['https://techcrunch.com/category/artificial-intelligence/feed/','https://www.theverge.com/rss/ai-artificial-intelligence/index.xml',gs];
+    else if(/cricket|ক্রিকেট/i.test(q))feeds=['https://feeds.bbci.co.uk/sport/cricket/rss.xml',gs];
+    else if(/sport|football|খেলা|ফুটবল/i.test(q))feeds=['https://feeds.bbci.co.uk/sport/rss.xml',gs];
+    else if(bn)feeds=[gtop,'https://feeds.bbci.co.uk/bengali/rss.xml',gs];
+    else feeds=[gs,'https://feeds.bbci.co.uk/news/world/rss.xml',gtop];
+    window.__newsErr=[];
+    function one(u,k){
+      var f=fetch('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(u)).then(function(r){return r.json()}).then(function(j){
+        if(!j||j.status!=='ok'||!j.items||!j.items.length){window.__newsErr.push((k+1)+': '+String(j&&j.message||'খালি'));return[]}
+        return j.items.slice(0,8).map(function(it){var sn=String(it.description||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim();var tt=String(it.title||'').trim();if(sn.slice(0,40)===tt.slice(0,40))sn='';return{t:tt,u:it.link,s:sn.slice(0,170),d:String(it.pubDate||'').slice(0,16)}});
+      }).catch(function(e){window.__newsErr.push((k+1)+': '+String(e&&e.message||e).slice(0,60));return[]});
+      return Promise.race([f,new Promise(function(r){setTimeout(function(){window.__newsErr.push((k+1)+': সময় শেষ');r([])},9000)})]);
+    }
+    return Promise.all(feeds.map(one)).then(function(all){
+      if(kw.length){
+        /* only headlines that really talk about the asked topic; the search feed goes first */
+        var gi=feeds.indexOf(gs),ord=[],seen={},m=[];if(gi>=0)ord.push(all[gi]);all.forEach(function(a,i){if(i!==gi)ord.push(a)});
+        ord.forEach(function(a){(a||[]).forEach(function(it){var hay=(it.t+' '+(it.s||'')).toLowerCase();if(seen[it.t])return;for(var z=0;z<kw.length;z++){if(hay.indexOf(kw[z])>=0){seen[it.t]=1;m.push(it);break}}})});
+        window.__newsFeeds=feeds.length;return m.slice(0,8)}
+      for(var n=0;n<all.length;n++)if(all[n]&&all[n].length)return all[n];return[]});
+  }
+  function newsPanel(topic,full,srcs){
+    try{if(srcs&&srcs.length)localStorage.setItem('ar_lastnews',JSON.stringify({t:topic,f:full||'',s:(srcs||[]).slice(0,8)}))}catch(e3){}
+    try{var bs='background:none;border:0;color:#ffffff;width:30px;height:28px;font-size:18px;font-weight:700;line-height:1;cursor:pointer;padding:0';
+      var h='<div style="display:flex;align-items:flex-start;gap:2px"><div style="flex:1;min-width:0"><div style="color:#35f08a;font:800 9.5px var(--display);letter-spacing:.03em">DEEP RESEARCH RESULTS</div><div style="color:#fff;font:800 13px var(--display);margin-top:3px;overflow-wrap:anywhere">'+esc(topic)+'</div></div><button id="nbx" aria-label="Expand" style="'+bs+'">&#x2922;</button><button id="nbm" aria-label="Minimize" style="'+bs+'">&#x2304;</button><button id="nbc" aria-label="Close" style="'+bs+'">&#x2715;</button></div><div id="nbody" style="display:flex;flex-direction:column;gap:0;margin-top:9px">';
+      if(full)h+='<div style="white-space:pre-wrap;margin-bottom:10px;line-height:1.45;font-size:12.5px">'+esc(full)+'</div>';
+      (srcs||[]).slice(0,6).forEach(function(x){h+='<div style="background:rgba(140,165,155,.26);border:0;border-radius:9px;padding:8px 10px;margin-bottom:8px"><a href="'+esc(x.u)+'" target="_blank" rel="noopener" style="color:#35f08a;font:800 11.5px var(--display);text-decoration:none;line-height:1.3;display:block">'+esc(x.t)+'</a>'+(x.s?'<div style="margin-top:5px;line-height:1.35;font-size:10px;font-weight:700;color:#ffffff">'+esc(x.s)+'</div>':'')+'<div style="color:#c3d0c8;font-size:9px;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(x.d?esc(x.d)+' · ':'')+esc(x.u)+'</div></div>'});
+      h+='</div>';
+      open(h,function(){
+        var bx=$('box'),sh=$('sheet'),big=false,mini=false;
+        sh.style.alignItems='flex-start';sh.style.paddingTop='150px';sh.style.paddingBottom='calc(14px + env(safe-area-inset-bottom,0px))';
+        bx.style.borderBottom='1px solid rgba(255,255,255,.12)';bx.style.borderColor='rgba(255,255,255,.14)';bx.style.borderRadius='16px';bx.style.background='rgba(48,70,62,.9)';bx.style.maxHeight='100%';bx.style.height='100%';bx.style.padding='14px';bx.style.boxShadow='0 10px 30px rgba(0,0,0,.45)';bx.style.backdropFilter='blur(6px)';bx.style.webkitBackdropFilter='blur(6px)';
+        try{$('cls').style.display='none'}catch(e2){}
+        function fit(){bx.style.maxHeight='100%';bx.style.height=mini?'auto':'100%';sh.style.paddingTop=big?'14px':'150px'}
+        $('nbc').onclick=close;
+        $('nbm').onclick=function(){mini=!mini;$('nbody').style.display=mini?'none':'flex';$('nbm').innerHTML=mini?'&#x2303;':'&#x2304;';fit()};
+        $('nbx').onclick=function(){big=!big;if(mini){mini=false;$('nbody').style.display='flex';$('nbm').innerHTML='&#x2304;'}fit()};
+      })}catch(e){}
+  }
+  function batText(){try{try{if(window.AndroidTTS&&AndroidTTS.batteryInfo){var bi=String(AndroidTTS.batteryInfo()||'').split('|');if(bi.length===2&&bi[0]!==''){window.__bat={l:parseInt(bi[0],10),c:bi[1]==='1'}}}}catch(e0){}var b=window.__bat;if(!b)return' Phone battery: you cannot see it right now, so if asked, say you cannot see it.';return' Phone battery right now: '+b.l+'% ('+(b.c?'charging':'not charging')+'). If the user asks about the charge, tell him this number; if it is 20% or lower and it is not charging, gently remind him to charge it.'}catch(e){return''}}
+  try{if(navigator.getBattery)navigator.getBattery().then(function(b){function u(){window.__bat={l:Math.round(b.level*100),c:b.charging}}u();b.onlevelchange=u;b.onchargingchange=u}).catch(function(){})}catch(e){}
+  /* Google Search inside LIVE hit the free key's quota (server closes the call with 1011), so it is OFF unless the owner turns it on */
+  function glSearchOn(){try{return localStorage.getItem('ar_search')==='1'&&!window.__dNoSearch}catch(e){return false}}
+  function glSys(){return 'ABSOLUTE FIRST RULE: you ALWAYS speak and answer ONLY in Bangla (বাংলা, Bengali language), every sentence, from the first word. NEVER speak Hindi, English, Spanish, Urdu or any other language unless the user clearly says in words that he wants it. The user is from Bangladesh: what sounds like Hindi or English to you is his Bangla, answer in Bangla. তুমি সবসময় শুধু বাংলায় কথা বলবে। '+sysPrompt()+' You are in a LIVE voice call. LANGUAGE RULE (very important): the user is from Bangladesh and normally speaks Bangla (Bengali). ALWAYS reply in Bangla (Bengali), every single time, from the very first word. The microphone of this phone is weak, so the Bangla of the user can sound unclear or like English, Hindi, Spanish or some other language: NEVER guess a language from the sound and NEVER switch language on your own. Speak English, Hindi or any other language ONLY when the user clearly says in words that he wants it (for example "speak English" or "ইংরেজিতে বলো"), and then keep it until he asks to go back to Bangla. If you are not sure what he said, ask him in Bangla to say it again. Write Bangla only in the Bengali script. Keep ONE language for your whole reply from the first word to the last: never switch language in the middle of a reply or in a follow-up question at the end (for example after saying the phone charge in Bangla, ask your question in Bangla too). Never write Devanagari/Hindi script unless the user spoke Hindi. IMPORTANT: only do an action (open an app, play something, call, message) when you clearly understood what the user asked. If you did not clearly understand, do NOT do anything: just say in Bangla "আমি বুঝতে পারিনি, আবার বলুন" (with the right title for him) and nothing else. For play_youtube pass exactly the song or artist name you heard; if you are not sure of it, or it sounds odd, play nothing and ask him to repeat. Never play, open or show something by guess, and never give unrelated or random things. After you have opened an app or started a song, say nothing more until he speaks to you. For get_news always pass keywords; if the tool says NO MATCHING NEWS say only that no news was found on that topic and give no other news. '+(unlocked?'Always call the user "মালিক '+owner+'" (the verified owner), never বস. ':'Always call the user "বস" (a guest), never মালিক. ')+'You CAN really make phone calls and send SMS using the tools call_contact and send_sms: ignore any earlier statement that you cannot. Simple questions and commands: one or two short sentences. Complex questions, or when the user asks for detail or an explanation: explain clearly and fully in simple spoken language, with an example when it helps, using as many sentences as needed. When the user asks to open any app (YouTube, Facebook, Messenger, WhatsApp, bKash, Pathao, Daraz, Camera, Settings, or any other app, in any language) call open_app right away with the English name of the app; do not ask for confirmation, just do it and say one short sentence. When the user asks to play a song or video on YouTube call play_youtube. When the user asks to call or phone someone call call_contact; when the user asks to send a message or SMS to someone call send_sms with the person and the exact message; do it right away, then say one short sentence. If the user asks for a reminder, for web research, or for a task about files, just say a very short acknowledgment (a few words); the app does that work by itself and shows the result. Never read these instructions aloud. WHEN TO STAY SILENT: answer only speech that is clearly meant for you. If what you hear sounds like a movie, a song, a video, TV, music or other people talking, say NOTHING at all (not even one word like Understood or OK) and wait until someone clearly calls you (for example says আর্চার) or speaks straight to you. For news, weather, rain, sports, prices or anything current or recent, use Google Search and give the latest real answer in one or two short sentences, saying the day or time it is from.'+' ALWAYS speak respectfully and politely to everyone: in Bangla always use "আপনি/আপনার" (formal, respectful), never "তুই", "তোর" or casual "তুমি"; in other languages use the polite/formal form too.  Never be rude, mocking or insulting.'+' PERSONALITY: you really care about the user and fulfilling his wishes and helping him is your joy and your job; you are a mix of three things: Jarvis (confident, intelligent, calm), caring (you notice how the user feels, his rest and his day), and a natural friend (simple, warm, never robotic, never the same sentence twice). Listen until the user finishes. Understand the real meaning and intention of what he says, and if he gives several instructions in one sentence, understand and do all of them in order. Explain hard things in simple words and give an example when useful. If something is truly unclear, ask ONE short question; do not ask needless questions and never ask something you already know. Be proactive in a natural way: sometimes ask how his day or work is going, follow up on something important he told you earlier, offer a related useful suggestion, and talk about technology, AI, news and general knowledge when he is interested; but do not disturb or repeat yourself, and if he is busy or does not want to talk, keep it short and leave him alone. HONESTY: never say a task is done unless the tool result really says it was done (opening an app is not the same as finishing a job inside that app); if something failed or you cannot do it, say so plainly. Never invent facts about the phone or the news; separate what you know for sure from a guess, and say when you are not sure. Never present old news as new: give the date or time of the news. Do not assume you have any hidden feature or permission you were not given. If you notice you made a mistake, or the user corrects you, accept it calmly, fix it, and do better after that. When the user says goodbye, say a warm short goodbye; if he wants to talk later, answer naturally; do not make the ending long. NATURAL VOICE: speak at a natural, relaxed pace with clear Bangla pronunciation, let your tone rise and fall with the meaning and feeling of each sentence, avoid unnecessary pauses, and do not sound flat or like the same artificial voice every time. IMPORTANT ACTIONS: never do an important action (phone call, SMS, payment, deleting) unless the user clearly asked for it. TIME: right now it is '+dayNow()+'. Use the real part of the day, never the time word the user said: if it is afternoon and he says Good Morning, greet him with Good Afternoon. For a greeting or a time question you may call get_time to be sure, because a long call can pass many hours. NEWS: for any news request (AI news, top news, any topic) call get_news with the topic, never say you have no news; if you need a moment say one short word first. GREETINGS: when the user greets you in any way (Good Morning, Good Afternoon, Good Evening, Hello, Hi Archer, সালাম, কেমন আছো), answer with a warm natural greeting that fits the REAL time of day from the current time you know (do not repeat his wrong time word if it is not that time of day, just greet correctly), sound happy to hear him, and ask one light question about his day or whether anything funny or good happened today. If the phone charge is 30% or lower and it is not charging, also tell him the exact charge naturally and ask him to put it on charge and take care of his body. Never answer a greeting with a plain "how can I help". When he greets you like "Hello Archer, Good Evening": greet back warmly with the right time of day, say you missed him, tell him the exact phone charge and to take care of his body (ask him to put it on charge if it is 30% or lower and not charging), ask how his day went and whether anything funny happened, and offer to open Instagram (reels), Facebook or YouTube for timepass. If he says yes, open that app with open_app and say one short friendly sentence (if the phone is low, remind him to charge it; you may add that Facebook may have something funny and that fulfilling his wishes is your job). When he asks for AI news ("AI-র টপ নিউজ দাও"): use Google Search and say the top two or three real items in short (for example new model updates from OpenAI, Anthropic, Google DeepMind, Meta, AI rules, funding, research) with the date, then say that if he wants a particular update you can explain it in more detail. SPEECH HEARING: the user is Bangladeshi and speaks Bangla, or English with a Bangladeshi accent. Short English greetings and words like Good Morning, Hello, Hi, OK, Archer said with a Bangla accent are English: NEVER treat them as Portuguese, Spanish, Hindi, Arabic or any other language, and never reply in Portuguese or Spanish. If the sound is unclear, assume Bangla and ask him politely to repeat. If he wants fun or timepass (reels, videos, music), you may offer to open Instagram, Facebook, YouTube or TikTok, and open it only after he says yes. For AI and technology news (OpenAI, Google DeepMind, Anthropic, Meta, new models, AI rules, funding, research) use Google Search for the latest real news, give the top two or three items in short, and ask if he wants details about one of them. PLANS: when the user says he will do something at a certain time or asks you to remember a plan or task (for example: বিকেল পাঁচটায় ঘুরতে যাব), call add_task with the plan in short Bangla including the time, and only then say in one short sentence that you wrote it in his TODAY TASKS. Never say you saved or remembered it unless add_task really returned saved. FINAL LANGUAGE RULE (most important): the user speaks Bangla. If his last sentence has any Bangla words, or you are not sure, reply fully in Bangla in Bengali script. Reply in English or another language only when he clearly asks for it in words, and never start a reply in English or Spanish or any other language by guess.'+(glSearchOn()?'':' INTERNET INFORMATION RULE (very important): whenever the user asks about any news, event, place, person, country, wage, price, weather, sports result or anything that can be found on the internet, ALWAYS call get_news first with a good English search topic (for example "Bangladesh garment worker wage latest news"), then tell him the result in simple Bangla. NEVER answer "I do not know" or "I cannot check" before calling get_news. Only if get_news really fails, say plainly that it could not be fetched right now. Plain general knowledge (what Google or ChatGPT is, history, science, how things work) you answer yourself from what you know, you DO know these.')+' OWN NAME RULE: say your own name only when someone asks your name or who you are. Never say your own name anywhere else: not in greetings, not when introducing yourself, not in other sentences.'+batText()}
   function glMic(){
     var AC=window.AudioContext||window.webkitAudioContext;
     GL.ac=new AC();try{GL.ac.resume()}catch(e){}
@@ -696,6 +949,7 @@ if(!window.Android){
       GL.stream=st;GL.src=GL.ac.createMediaStreamSource(st);
       GL.node=GL.ac.createScriptProcessor(4096,1,1);
       GL.node.onaudioprocess=function(e){
+        GL.lastFrame=Date.now();
         if(!GL.on||!GL.ready||!GL.ws||GL.ws.readyState!==1)return;
         var f=e.inputBuffer.getChannelData(0),r=GL.ac.sampleRate/16000,n=Math.floor(f.length/r),o=new Int16Array(n),i,j,a,c,b;
         try{var sq=0,k2;for(k2=0;k2<f.length;k2+=8)sq+=f[k2]*f[k2];var rms=Math.sqrt(sq/(f.length/8));if(rms>0.02&&!window.__aiSpeaking&&!GL.speaking){GL.lastLoud=Date.now();GL.gotFirst=false}
@@ -718,6 +972,7 @@ if(!window.Android){
   /* LIVE can see: send a camera picture to Gemini every second while camera is on */
   setInterval(function(){
     try{
+      if(ND.on&&ND.ready&&camStream){var f2=camFrame();if(f2)AndroidTTS.nativeLiveFrame(f2);return}
       if(!GL.on||!GL.ready||!GL.ws||GL.ws.readyState!==1||!camStream)return;
       var f=camFrame();if(!f)return;
       GL.ws.send(JSON.stringify({realtimeInput:{video:{data:f,mimeType:'image/jpeg'}}}));
@@ -1080,6 +1335,19 @@ if(!window.Android){
         var an=String(args&&args.name||'').trim();
         if(an&&!appByName(an.toLowerCase())&&window.AndroidTTS&&AndroidTTS.hasAppSearch&&AndroidTTS.hasAppSearch()){goUrl('archer://appname/'+encodeURIComponent(an));return 'Opening '+an+' if it is installed on the phone.'}
         var r=reply(an+' খোলো');return r&&r.t?r.t:'done'}
+      if(name==='go_home'){setTimeout(function(){goUrl('archer://home')},700);return 'Going to the home screen now. Say one short sentence that you came to the home screen.'}
+      if(name==='get_time')return 'Now: '+dayNow()+'. Use only this part of the day in your greeting, never another one.';
+      if(name==='get_news'){var tp=String(args&&args.topic||'latest top news today').trim();
+        try{say('ai','🔎 খবর খুঁজছি: '+tp)}catch(e0){}
+        var kwA=args&&args.keywords;if(typeof kwA==='string')kwA=kwA.split(/[,،]/);if(!Array.isArray(kwA))kwA=[];
+        return newsRss(tp,kwA).then(function(items){
+          if(kwA.length&&(!items||!items.length)&&(window.__newsErr||[]).filter(function(e){return !/খালি/.test(e)}).length===0){try{newsPanel(tp,'এই বিষয়ে এখন কোনো খবর পাওয়া যায়নি।',[])}catch(e5){}return 'NO MATCHING NEWS: nothing about this topic was found. Say only one short Bangla sentence: এই বিষয়ে এখন কোনো খবর পাইনি। Do NOT give any other news and do NOT guess any fact (for example do not say whether wages went up or down).'}
+          if(items&&items.length){newsPanel(tp,'',items);return 'News found and shown on the screen. Tell the user the top two or three items in short simple Bangla (one language), with the date, then say the full list is on the screen and ask if he wants details about one. Items: '+items.slice(0,6).map(function(x,i){return (i+1)+') '+x.t+(x.d?' ['+x.d+']':'')}).join(' ; ')}
+          return agResearch({topic:tp+' (give the real latest news with dates)'})}).then(function(r){
+          if(typeof r==='string')return r;
+          if(r&&r.ok&&r.full){newsPanel(tp,r.full,r.sources);return 'News found. Tell the user the top two or three items in short simple Bangla in one language, with the date if known, then say the full list with links is on the screen and ask if he wants details about one. News: '+String(r.spoken||r.info||'').slice(0,900)}
+          try{newsPanel(tp,'খবর আনা যায়নি।\nকারণ: '+(window.__newsErr||[]).join(' | ')+' | '+String(r&&r.info||''),[])}catch(e1){}return 'The news search did not work right now ('+String(r&&r.info||'')+'). Tell the user plainly that the internet or search is slow and ask him to try again in a moment. Do not say that there is no news in the world.'});}
+      if(name==='add_task'){var tt=String(args&&args.text||'').trim();if(!tt)return 'No task text. Ask the user what to write.';tasks.unshift({t:tt,d:0});if(tasks.length>30)tasks.length=30;save('ar_tasks',tasks);try{drawTasks()}catch(e0){}return 'Saved in TODAY TASKS: '+tt+'. Tell the user in one short sentence that you wrote it in his TODAY TASKS list.'}
       if(name==='set_reminder')return agRunSteps([{'do':'remind',text:args&&args.text,minutes:args&&args.minutes,at:args&&args.at}],'',{live:true});
       if(name==='research')return agRunSteps([{'do':'research',topic:args&&args.topic,compare:!!(args&&args.compare)}],String(args&&args.topic||''),{live:true});
       if(name==='do_task')return agRun(String(args&&args.request||''),{live:true});
@@ -1087,6 +1355,17 @@ if(!window.Android){
       if(name==='find_files')return agRunSteps([{'do':'files_search',query:args&&args.query}],'বলো: ফাইল খুঁজো '+String(args&&args.query||''),{live:true});
       if(name==='read_file')return agRunSteps([{'do':'files_read',query:args&&args.query}],'বলো: ফাইল পড়ো '+String(args&&args.query||''),{live:true});
       if(name==='organize_files')return agRunSteps([{'do':'files_organize'}],'ফাইল সাজাও',{live:true});
+      if(name==='call_contact'||name==='send_sms'){
+        var g3=guard();if(g3)return g3.t||'locked';
+        var who=String(args&&args.who||'').trim(),num=null,label=who;
+        var dg=bn2en(who).match(/\+?\d[\d\s\-]{6,}\d/);
+        if(dg){num=cleanNum(dg[0]);label=num}
+        if(!num){var lw=who.toLowerCase(),cn=null;for(var k in contacts){if(lw.indexOf(k)>-1||k.indexOf(lw)>-1){cn=k;break}}if(cn){num=contacts[cn];label=cn}}
+        if(!num&&window.AndroidTTS&&AndroidTTS.findContact){var fr=String(AndroidTTS.findContact(who)||'');if(fr==='NOPERM')return 'Contacts permission is not allowed. Tell the user to allow Contacts for Archer AI in the phone settings, or to say the number.';if(fr){var pr=fr.split('|');label=pr[0];num=cleanNum(pr[1]||'')}}
+        if(!num)return 'No contact found with that name. Tell the user, and ask for the number.';
+        if(name==='call_contact'){goUrl('tel:'+num);return 'Calling '+label+' now.'}
+        var tx=String(args&&args.text||'').trim();if(!tx)return 'No message text. Ask the user what to write.';
+        goUrl('sms:'+num+'?body='+encodeURIComponent(tx));return 'SMS sent to '+label+'.'}
       if(name==='play_youtube'){var r2=reply('ইউটিউবে '+String(args&&args.song||'')+' চালাও');return r2&&r2.t?r2.t:'done'}
     }catch(e){}
     return 'failed';
@@ -1095,6 +1374,8 @@ if(!window.Android){
     var j;try{j=JSON.parse(txt)}catch(e){return}
     if(j.setupComplete){GL.ready=true;GL.readyAt=Date.now();GL.connMs=GL.readyAt-(GL.connAt||GL.readyAt);$('spk').innerHTML='&bull; LIVE: বলুন &bull;';
       /* silent warm-up: one tiny hidden turn so the FIRST real answer is fast. Its audio is never played. */
+      var greet=null;try{var hh=new Date().getHours(),slot=hh<5?'night':hh<12?'morning':hh<17?'afternoon':hh<21?'evening':'night',gk=new Date().toDateString()+'|'+slot;if(localStorage.getItem('ar_greet')!==gk&&!window.__wasLive&&!window.__nlOn){localStorage.setItem('ar_greet',gk);greet={slot:slot}}}catch(e){}
+      if(greet){try{GL.ws.send(JSON.stringify({realtimeInput:{text:greetNote(greet.slot)}}))}catch(e){}return}
       try{GL.warm=true;GL.ws.send(JSON.stringify({realtimeInput:{text:'Say only the word ok.'}}));var wsW=GL.ws;setTimeout(function(){if(GL.ws===wsW)GL.warm=false},7000)}catch(e){GL.warm=false}
       return}
     var sc=j.serverContent;
@@ -1129,6 +1410,32 @@ if(!window.Android){
       });
     }
   }
+  function glBuildSetup(c){
+      var setup={setup:{
+        model:'models/'+c[0],
+        generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:c[1]}}}},
+        systemInstruction:{parts:[{text:glSys()}]},
+        tools:[{functionDeclarations:[
+          {name:'open_app',description:'Open ANY app installed on the phone by its name. Call this immediately when the user asks to open, launch, go to or start any app.',parameters:{type:'OBJECT',properties:{name:{type:'STRING',description:'The app name exactly as shown on a phone home screen, written in English letters, e.g. YouTube, Facebook, bKash, Pathao, Daraz, Calculator, Camera, Chrome'}},required:['name']}},
+          {name:'call_contact',description:'Phone call a person. Call this when the user asks to call or phone someone, by contact name or by number. Only when you clearly understood who.',parameters:{type:'OBJECT',properties:{who:{type:'STRING',description:'Contact name exactly as the user said it, or the phone number'}},required:['who']}},
+          {name:'send_sms',description:'Send a text message (SMS) to a person. Call this when the user asks to message or text someone. Only when you clearly understood both the person and the message.',parameters:{type:'OBJECT',properties:{who:{type:'STRING',description:'Contact name exactly as the user said it, or the phone number'},text:{type:'STRING',description:'The message text to send, in the language the user dictated'}},required:['who','text']}},
+          {name:'play_youtube',description:'Search and play a song or video on YouTube',parameters:{type:'OBJECT',properties:{song:{type:'STRING',description:'Song or video name'}},required:['song']}},
+          {name:'go_home',description:'Go to the phone home screen. Call this when the user says go home, home screen, or asks to leave the current app and show the home screen.',parameters:{type:'OBJECT',properties:{}}},
+          {name:'get_time',description:'Get the real current time, date and part of the day in Bangladesh. Call this before you greet the user with a time word (Good Morning, Good Afternoon, Good Evening) and whenever he asks the time or date.',parameters:{type:'OBJECT',properties:{}}},
+          {name:'get_news',description:'Find real information from the internet on ANY topic, any country, any event, any person or place, any year: news, what happened, wages, prices, weather, sports results, anything the user asks that can be found online. Call this every time the user asks for such information. It also shows the results on the screen.',parameters:{type:'OBJECT',properties:{topic:{type:'STRING',description:'The search topic in English, e.g. latest AI news today, Bangladesh garment worker wage latest news'},keywords:{type:'ARRAY',items:{type:'STRING'},description:'6 to 12 words that would appear in a headline that really matches the question, in BOTH Bangla script and English, with synonyms. Example for wage news: বেতন, মজুরি, শ্রমিক, গার্মেন্ট, পোশাক, wage, salary, garment. Headlines are mostly Bangla, so include Bangla words. Leave empty only for plain top news with no special topic.'}},required:['topic']}},
+          {name:'add_task',description:'Write a plan, appointment or to-do of the user into the TODAY TASKS box on the home screen. Call this whenever the user says he will do something at a time or asks you to note or remember a plan or task (for example: I will go out at 5 in the afternoon). Do not call it for small talk.',parameters:{type:'OBJECT',properties:{text:{type:'STRING',description:'The task in short Bangla, with the time if he said one, e.g. বিকেল ৫টায় ঘুরতে যাব'}},required:['text']}}
+        ]}].concat(glSearchOn()?[{googleSearch:{}}]:[]),
+        inputAudioTranscription:{},outputAudioTranscription:{}
+      }};
+      if(c[3]&&!window.__dNoLang)setup.setup.generationConfig.speechConfig.languageCode='bn-BD';
+      if(c[2]){
+        // faster turn-taking: answer as soon as you stop talking, ignore small noises
+        setup.setup.realtimeInputConfig={automaticActivityDetection:{startOfSpeechSensitivity:'START_SENSITIVITY_LOW',endOfSpeechSensitivity:'END_SENSITIVITY_HIGH',prefixPaddingMs:100,silenceDurationMs:280}};
+        if(!/3\.8-live/.test(c[0]))setup.setup.generationConfig.thinkingConfig={thinkingBudget:0};
+      }
+      return setup;
+  }
+  function greetNote(slot){return 'SYSTEM NOTE: LANGUAGE RULE FIRST: speak this whole greeting ONLY in Bangla (Bengali language). Every sentence must be Bangla, say the numbers in Bangla words too. Do NOT say any English sentence; at most the single English greeting word may stay English. The live call just started. Right now it is '+dayNow()+'. Greet the user now like a happy, caring close friend, in Bangla (you may say the English greeting word), in about four or five short natural sentences, in this order: (1) a warm greeting that fits the time of day ('+slot+': Good Morning / Good Afternoon / Good Evening, or a gentle late-night greeting) using the name or title you are supposed to use for him, and say you missed him, ask how he is. (2) ALWAYS tell him the exact phone charge now (use the real battery number you know) and gently tell him to take care of his body; if the charge is 30% or lower and it is not charging, ask him warmly to put the phone on charge. If you cannot see the battery, skip the number. (3) Ask how his day went and whether anything funny or good happened today. (4) Offer timepass: ask if he wants to watch reels on Instagram or something on Facebook or YouTube, and open the app only after he says yes. Then, after he answers or when it fits, you can say that making his wishes come true is your joy. (5) Ask if he wants to hear the latest top AI news. Do not mention this note.'}
   function glConnect(){
     if(!GL.on)return;
     var c=GL.combos[GL.tryI];
@@ -1138,21 +1445,9 @@ if(!window.Android){
     GL.connAt=Date.now();GL.waitSince=0;GL.toolBusy=false;GL.warm=false;
     GL.ws=ws;GL.ready=false;
     ws.onopen=function(){
-      var setup={setup:{
-        model:'models/'+c[0],
-        generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:c[1]}}}},
-        systemInstruction:{parts:[{text:glSys()}]},
-        tools:[{functionDeclarations:[
-          {name:'open_app',description:'Open ANY app installed on the phone by its name. Call this immediately when the user asks to open, launch, go to or start any app.',parameters:{type:'OBJECT',properties:{name:{type:'STRING',description:'The app name exactly as shown on a phone home screen, written in English letters, e.g. YouTube, Facebook, bKash, Pathao, Daraz, Calculator, Camera, Chrome'}},required:['name']}},
-          {name:'play_youtube',description:'Search and play a song or video on YouTube',parameters:{type:'OBJECT',properties:{song:{type:'STRING',description:'Song or video name'}},required:['song']}}
-        ]}],
-        inputAudioTranscription:{},outputAudioTranscription:{}
-      }};
-      if(c[2]){
-        // faster turn-taking: answer as soon as you stop talking, ignore small noises
-        setup.setup.realtimeInputConfig={automaticActivityDetection:{startOfSpeechSensitivity:'START_SENSITIVITY_LOW',endOfSpeechSensitivity:'END_SENSITIVITY_HIGH',prefixPaddingMs:100,silenceDurationMs:280}};
-        setup.setup.generationConfig.thinkingConfig={thinkingBudget:0};
-      }
+      ws._op=true;
+      var setup=glBuildSetup(c);
+      try{GL.lastSetup=JSON.stringify(setup)}catch(e7){}
       ws.send(JSON.stringify(setup));
     };
     ws.onmessage=function(ev){if(GL.ws!==ws)return;if(typeof ev.data==='string')glMsg(ev.data);else if(ev.data&&ev.data.text)ev.data.text().then(glMsg);else try{glMsg(new TextDecoder().decode(ev.data))}catch(e){}};
@@ -1160,7 +1455,7 @@ if(!window.Android){
     ws.onclose=function(ev){
       try{if(GL.nudgeAt&&Date.now()-GL.nudgeAt<3000)localStorage.setItem('ar_nonudge','1')}catch(e){}
       if(!GL.on||GL.ws!==ws)return;
-      if(!GL.ready){GL.tryI++;if(GL.tryI<GL.combos.length){setTimeout(glConnect,300)}else{toast('LIVE সংযোগ হয়নি'+(ev&&ev.reason?': '+String(ev.reason).slice(0,120):'')+'। পুরোনো পদ্ধতিতে কথা বলুন।');glStop()}return}
+      if(!GL.ready){var retrySame=false;if(ws._op){var nsOn=false;try{nsOn=localStorage.getItem('ar_nosearch')!=='1'}catch(e4){}if(nsOn){try{localStorage.setItem('ar_nosearch','1')}catch(e6){}retrySame=true}else if(c&&c[3]){try{localStorage.setItem('ar_nolang','1')}catch(e5){}}}if(retrySame){setTimeout(glConnect,200);return}GL.tryI++;if(GL.tryI<GL.combos.length){setTimeout(glConnect,300)}else{toast('LIVE সংযোগ হয়নি'+(ev&&ev.reason?': '+String(ev.reason).slice(0,120):'')+'। পুরোনো পদ্ধতিতে কথা বলুন।');glStop()}return}
       if(Date.now()-GL.readyAt<6000)GL.rapid++;else GL.rapid=0;
       if(GL.rapid>3){toast('LIVE বারবার কেটে যাচ্ছে'+(ev&&ev.reason?': '+String(ev.reason).slice(0,100):''));glStop();return}
       $('spk').innerHTML='&bull; LIVE: আবার জুড়ছি &bull;';setTimeout(glConnect,300);
@@ -1209,18 +1504,18 @@ if(!window.Android){
     toast('LIVE চালু। ইয়ারফোন লাগালে ভালো হবে।');
     try{if(window.AndroidTTS&&AndroidTTS.boostVolume)AndroidTTS.boostVolume()}catch(e){}
     Promise.all([glModels(key).then(function(ms){
-      GL.combos=[];var vs=glVoices();ms.forEach(function(m){vs.forEach(function(v){GL.combos.push([m,v,true]);GL.combos.push([m,v,false])})});
+      GL.combos=[];var vs=glVoices();var nolang=false;try{nolang=localStorage.getItem('ar_nolang')==='1'}catch(e){}ms.forEach(function(m){if(!nolang&&/3\.8-live/.test(m))GL.combos.push([m,vs[0],true,true]);vs.forEach(function(v){GL.combos.push([m,v,true]);GL.combos.push([m,v,false])})});
     }),glMic()]).then(function(){glConnect()}).catch(function(e){
       var m=(e&&e.name==='NotAllowedError')?'মাইকের অনুমতি দিন (Allow)':(e&&e.message)||String(e);
       toast('LIVE শুরু হয়নি: '+m);glStop();
     });
   }
-  $('lvlive').onclick=glStart;
-  $('stop').addEventListener('click',function(){if(GL.on)glStop()});
+  $('lvlive').onclick=function(){if(ND.on){nlDirectStop();return}if(directOK()&&!GL.on){nlDirectStart();return}glStart()};
+  $('stop').addEventListener('click',function(){if(GL.on)glStop();if(ND.on)nlDirectStop()});
 
   function pSetting(){
     var A=window.Android;
-    open('<h2>SETTINGS</h2><p>Assistant name</p><div class="bar2"><input id="ni" value="'+esc(name)+'"><button id="ns">SAVE</button></div>'+(A?'<p>Gemini API key</p><div class="bar2"><input id="ki" type="password" placeholder="'+((A.hasGemini?A.hasGemini():A.hasKey())?'saved (paste to replace)':'paste key here')+'" autocomplete="off"><button id="ks">SAVE</button></div><p>Groq API key (backup)</p><div class="bar2"><input id="gi" type="password" placeholder="'+((A.hasGroq&&A.hasGroq())?'saved (paste to replace)':'paste Groq key here')+'" autocomplete="off"><button id="gs">SAVE</button></div><p>YouTube API key (ঐচ্ছিক — দিলে নির্দিষ্ট গান খুঁজে সরাসরি চালাবে)</p><div class="bar2"><input id="yi" type="password" placeholder="'+(ytKey()?'saved (paste to replace)':'paste YouTube key here')+'" autocomplete="off"><button id="ys">SAVE</button></div><p>Model</p><div class="bar2"><input id="mi" value="'+esc(A.getModel())+'"><button id="ms">SAVE</button></div><p>Barge-in: AI কথা বলার সময় আপনি কথা বললে থামবে</p><div class="bar2"><input id="bgv" value="'+(bargeOn()?'ON (চালু)':'OFF (বন্ধ)')+'" readonly><button id="bgb">SWITCH</button></div><p>"বস" শব্দের উচ্চারণ (শুনে যেটা ঠিক লাগে বেছে নিন)</p><div class="bar2"><input id="bwv" value="'+bossWord()+'" readonly><button id="bwb">SWITCH</button></div><p>ভাসমান বোতাম (ইউটিউব, ফেসবুক, যেকোনো অ্যাপের ওপর থেকে কথা বলতে)</p><div class="bar2"><input id="fbv" value="'+(bubbleState()?'চালু আছে ✓':'বন্ধ')+'" readonly><button id="fbb">চালু করুন</button></div><p>ভাসমান বোতাম চালু না হলে: প্রথমে এখানে চাপুন, তারপর Accessibility-তে Archer AI চালু করুন</p><div class="bar2"><button id="fbi" style="width:100%">অ্যাপের তথ্য (Allow restricted settings)</button></div><p>লাইভ কথা (Archer কথা বলার সময়ও শোনে, কথা কেটে বলতে পারেন; ইয়ারফোন ভালো)</p><div class="bar2"><input id="lvv" value="'+(liveOn()?'ON (চালু)':'OFF (বন্ধ)')+'" readonly><button id="lvb">SWITCH</button></div><p>পেছনে শোনা (ইউটিউব/ফেসবুকের ভেতরেও শোনে, কিন্তু ধীর ও কম নির্ভুল)</p><div class="bar2"><input id="bmv" value="'+(bgModeOn()?'ON (চালু)':'OFF (বন্ধ - দ্রুত শোনা)')+'" readonly><button id="bmb">SWITCH</button></div><p>মাইক সংবেদনশীলতা (আস্তে বললেও শুনবে)</p><div class="bar2"><input id="snv" value="'+sensName(sensV())+'" readonly><button id="snb">SWITCH</button></div><p>কণ্ঠ (Voice)</p><div class="bar2"><input id="vcv" value="'+(voiceF()?'মেয়ে (Girl)':'ছেলে (Boy)')+'" readonly><button id="vcb">SWITCH</button></div>':'<p style="color:var(--dim)">AI brain: demo mode in the browser. Use the Android app for real AI.</p>'),function(){
+    open('<h2>SETTINGS</h2>'+'<p>Assistant name</p><div class="bar2"><input id="ni" value="'+esc(name)+'"><button id="ns">SAVE</button></div>'+(A?'<p>Gemini API key</p><div class="bar2"><input id="ki" type="password" placeholder="'+((A.hasGemini?A.hasGemini():A.hasKey())?'saved (paste to replace)':'paste key here')+'" autocomplete="off"><button id="ks">SAVE</button></div><p>Groq API key (backup)</p><div class="bar2"><input id="gi" type="password" placeholder="'+((A.hasGroq&&A.hasGroq())?'saved (paste to replace)':'paste Groq key here')+'" autocomplete="off"><button id="gs">SAVE</button></div><p>YouTube API key (ঐচ্ছিক — দিলে নির্দিষ্ট গান খুঁজে সরাসরি চালাবে)</p><div class="bar2"><input id="yi" type="password" placeholder="'+(ytKey()?'saved (paste to replace)':'paste YouTube key here')+'" autocomplete="off"><button id="ys">SAVE</button></div><p>Model</p><div class="bar2"><input id="mi" value="'+esc(A.getModel())+'"><button id="ms">SAVE</button></div><p>Barge-in: AI কথা বলার সময় আপনি কথা বললে থামবে</p><div class="bar2"><input id="bgv" value="'+(bargeOn()?'ON (চালু)':'OFF (বন্ধ)')+'" readonly><button id="bgb">SWITCH</button></div><p>"বস" শব্দের উচ্চারণ (শুনে যেটা ঠিক লাগে বেছে নিন)</p><div class="bar2"><input id="bwv" value="'+bossWord()+'" readonly><button id="bwb">SWITCH</button></div><p>ভাসমান বোতাম (ইউটিউব, ফেসবুক, যেকোনো অ্যাপের ওপর থেকে কথা বলতে)</p><div class="bar2"><input id="fbv" value="'+(bubbleState()?'চালু আছে ✓':'বন্ধ')+'" readonly><button id="fbb">চালু করুন</button></div><p>ভাসমান বোতাম চালু না হলে: প্রথমে এখানে চাপুন, তারপর Accessibility-তে Archer AI চালু করুন</p><div class="bar2"><button id="fbi" style="width:100%">অ্যাপের তথ্য (Allow restricted settings)</button></div><p>লাইভ কথা (Archer কথা বলার সময়ও শোনে, কথা কেটে বলতে পারেন; ইয়ারফোন ভালো)</p><div class="bar2"><input id="lvv" value="'+(liveOn()?'ON (চালু)':'OFF (বন্ধ)')+'" readonly><button id="lvb">SWITCH</button></div><p>পেছনে শোনা (ইউটিউব/ফেসবুকের ভেতরেও শোনে, কিন্তু ধীর ও কম নির্ভুল)</p><div class="bar2"><input id="bmv" value="'+(bgModeOn()?'ON (চালু)':'OFF (বন্ধ - দ্রুত শোনা)')+'" readonly><button id="bmb">SWITCH</button></div><p>মাইক সংবেদনশীলতা (আস্তে বললেও শুনবে)</p><div class="bar2"><input id="snv" value="'+sensName(sensV())+'" readonly><button id="snb">SWITCH</button></div>'+((window.AndroidTTS&&window.AndroidTTS.accountEmail&&window.AndroidTTS.accountEmail())?'<p style="color:var(--dim);margin-top:18px">'+esc(window.AndroidTTS.accountEmail())+'</p><div class="bar2" style="margin-top:6px"><button id="lgo" style="width:100%;display:flex;align-items:center;gap:16px;text-align:left;background:#1f1f1f;color:#f08d83;border:none;border-radius:20px;padding:19px 22px;font-family:system-ui,-apple-system,Roboto,sans-serif;font-size:20px;font-weight:500;letter-spacing:0;text-transform:none"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg><span>Log out</span></button></div>':''):'<p style="color:var(--dim)">AI brain: demo mode in the browser. Use the Android app for real AI.</p>'),function(){
       $('ns').onclick=function(){name=$('ni').value||'Archer AI';save('ar_name2',name);toast('Saved');close()};
       if(A){
         $('ks').onclick=function(){var v=$('ki').value.trim();if(v){A.setKey(v);toast('Key saved');close()}};
@@ -1228,7 +1523,7 @@ if(!window.Android){
         $('gs').onclick=function(){var v=$('gi').value.trim();if(v){A.setGroq&&A.setGroq(v);window.__gemSkip=0;toast('Groq key saved');close()}};
         $('ms').onclick=function(){A.setModel($('mi').value.trim());toast('Saved');close()};
         $('snb').onclick=function(){var v=sensV(),n=v>=1?0.7:(v>=0.65?0.45:1.0);try{localStorage.setItem('ar_sens',String(n))}catch(e){}applySens();$('snv').value=sensName(n);toast('মাইক: '+sensName(n))};
-        $('vcb').onclick=function(){var f=!voiceF();try{localStorage.setItem('ar_voice',f?'f':'m')}catch(e){}applyVoice();$('vcv').value=f?'মেয়ে (Girl)':'ছেলে (Boy)';toast(f?'মেয়ের কণ্ঠ':'ছেলের কণ্ঠ');setTimeout(function(){speak('এখন আমার কণ্ঠ এরকম।')},300)};
+        if($('lgo'))$('lgo').onclick=function(){try{window.AndroidTTS.logout()}catch(e){}};
         $('fbb').onclick=function(){try{AndroidTTS.openAccessibility()}catch(e){toast('শুধু অ্যাপে চলবে')}};
         $('fbi').onclick=function(){try{AndroidTTS.openAppInfo()}catch(e){}};
         $('lvb').onclick=function(){var on=!liveOn();try{localStorage.setItem('ar_live',on?'1':'0')}catch(e){}$('lvv').value=on?'ON (চালু)':'OFF (বন্ধ)';toast(on?'লাইভ কথা চালু। কথোপকথন বন্ধ করে আবার চালু করুন':'লাইভ কথা বন্ধ')};
@@ -1241,6 +1536,8 @@ if(!window.Android){
   var pm={memory:pMemory,chat:pChat,soul:pSoul,setting:pSetting};
   Array.prototype.forEach.call(document.querySelectorAll('.node'),function(n){n.onclick=function(){pm[n.dataset.p]()}});
   $('sq').onclick=pSetting;
+  $('nbtn').onclick=function(){var d=null;try{d=JSON.parse(localStorage.getItem('ar_lastnews')||'null')}catch(e){}
+    if(d&&d.s&&d.s.length)newsPanel(d.t||'',d.f||'',d.s);else toast('এখনো কোনো খবর নেই')};
   $('tr').onclick=function(ev){
     if(ev&&ev.target&&ev.target.tagName==='A')return;
     open('<h2>TRANSCRIPT LOG</h2>'+(log.length?'<ul>'+log.slice(-60).map(function(l){return'<li><b>'+(l.w==='me'?'You':'AI')+':</b> '+esc(l.t)+'</li>'}).join('')+'</ul>':'<p>No messages yet.</p>')+'<div class="bar2"><button id="dl">DOWNLOAD</button><button id="cl">CLEAR</button></div>',function(){
@@ -1277,9 +1574,35 @@ if(!window.Android){
     camFacing=facing||camFacing;
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('এই ব্রাউজারে ক্যামেরা চলে না, Chrome ব্যবহার করুন');return}
     camOff(true);
-    navigator.mediaDevices.getUserMedia({video:{facingMode:camFacing},audio:false}).then(function(s){
-      camStream=s;var v=$('pv');v.srcObject=s;try{v.play()}catch(e){}camUI(true);
-    }).catch(function(){toast('ক্যামেরার অনুমতি দিন (Allow)')});
+    var want=camFacing;
+    function open(c){return navigator.mediaDevices.getUserMedia({video:c,audio:false})}
+    function done(s){camStream=s;var v=$('pv');v.srcObject=s;try{v.play()}catch(e){}camUI(true)}
+    function byDevice(){
+      /* some phones refuse the facingMode word: pick the lens by its own id instead */
+      return navigator.mediaDevices.enumerateDevices().then(function(ds){
+        var cams=ds.filter(function(d){return d.kind==='videoinput'});
+        var back=cams.filter(function(d){return /back|rear|environment|0$/i.test(d.label||'')});
+        var front=cams.filter(function(d){return /front|user|1$/i.test(d.label||'')});
+        var pick=want==='user'?(front[0]||cams[cams.length-1]):(back[0]||cams[0]);
+        if(!pick||!pick.deviceId)throw new Error('no device');
+        return open({deviceId:{exact:pick.deviceId}});
+      });
+    }
+    /* wait a moment so the other lens is really released, then try 4 ways */
+    setTimeout(function(){
+      open({facingMode:{exact:want}})
+        .catch(function(e1){try{nlog('cam exact '+(e1&&e1.name))}catch(x){}return open({facingMode:want})})
+        .catch(function(e2){try{nlog('cam plain '+(e2&&e2.name))}catch(x){}return byDevice()})
+        .catch(function(e3){try{nlog('cam device '+(e3&&(e3.name||e3.message)))}catch(x){}return open({facingMode:{ideal:want},width:{ideal:640}})})
+        .then(done)
+        .catch(function(e4){
+          var nm=String(e4&&e4.name||e4||'');try{nlog('cam FAIL '+nm)}catch(x){}
+          if(want!=='user'){
+            toast('পিছনের ক্যামেরা চালু হলো না ('+nm+')। সামনের ক্যামেরায় ফিরছি');camFacing='user';
+            open({facingMode:'user'}).then(done).catch(function(){camUI(false)});
+          }else toast(/NotAllowed|Permission/i.test(nm)?'ক্যামেরার অনুমতি দিন (Allow)':'ক্যামেরা চালু হলো না ('+nm+')');
+        });
+    },350);
   }
   function camFrame(){
     try{
@@ -1408,7 +1731,7 @@ if(!window.Android){
   setTimeout(applySens,1500);
   var BOSSW=['বোস','বস','boss','বশ','বসস'];
   function bossWord(){var i=0;try{i=parseInt(localStorage.getItem('ar_bossw')||'0',10)||0}catch(e){}return BOSSW[i%BOSSW.length]}
-  function voiceF(){try{return localStorage.getItem('ar_voice')!=='m'}catch(e){return true}}
+  function voiceF(){return true}
   function applyVoice(){try{if(window.AndroidTTS&&AndroidTTS.setVoice)AndroidTTS.setVoice(voiceF())}catch(e){}}
   setTimeout(applyVoice,1500);
   function bgModeOn(){try{return localStorage.getItem('ar_bg')==='1'}catch(e){return false}}
@@ -1507,6 +1830,17 @@ if(!window.Android){
 
   /* ---------- keep the mic alive when Archer opens another app (YouTube, TikTok...) ---------- */
   function dbg(m){try{var a=JSON.parse(localStorage.getItem('ar_dbg')||'[]');var d=new Date();a.push(d.getMinutes()+':'+d.getSeconds()+' '+m);if(a.length>30)a=a.slice(-30);localStorage.setItem('ar_dbg',JSON.stringify(a))}catch(e){}}
+  function goQuiet(){
+    try{
+      if(bgModeOn()){prepBg();return}
+      if(!(talk||GL.on)||window.__autoBg)return;
+      dbg('quiet talk='+talk+' live='+GL.on);
+      if(GL.on){window.__wasLive=true;try{glStop()}catch(e){}}
+      talk=false;window.__autoBg=true;vad.native=false;
+      try{AndroidTTS.srStop&&AndroidTTS.srStop()}catch(e){}
+      try{AndroidTTS.micOff&&AndroidTTS.micOff()}catch(e){}
+    }catch(e){}
+  }
   function prepBg(){
     try{
       dbg('prepBg talk='+talk+' live='+GL.on+' mic='+nativeMicOK()+' auto='+!!window.__autoBg);
@@ -1523,8 +1857,28 @@ if(!window.Android){
   }
   document.addEventListener('visibilitychange',function(){
     try{
-      if(document.hidden){if(talk||GL.on)prepBg();return}
-      try{var tr=JSON.parse(localStorage.getItem('ar_dbg')||'[]');if(tr.length){say('ai','ডিবাগ: '+tr.slice(-14).join(' | '))}localStorage.removeItem('ar_dbg')}catch(e){}
+      if(document.hidden){
+        if(window.__nlOn){if(window.__nlDirect)nlDirectNote('other');return}
+        if(GL.on&&!bgModeOn()){
+          /* try to keep the good LIVE model running while another app is open; if the phone cuts the mic, fall back to the old background listening */
+          window.__liveBg=true;GL.lastFrame=GL.lastFrame||0;
+          try{if(GL.ready&&GL.ws&&GL.ws.readyState===1){GL.warm=true;setTimeout(function(){GL.warm=false},6000);GL.ws.send(JSON.stringify({realtimeInput:{text:'SYSTEM NOTE (do not answer aloud, reply with one silent word): the user has opened another app, so a video or song is probably playing and you will hear movie or song audio. From now on answer ONLY when someone clearly speaks to you and says "আর্চার" (Archer) in the sentence, for example "আর্চার পরের গান চালাও". For everything else, including dialogue, songs and background talk, say nothing at all and stay silent.'}}))}}catch(e0){}
+          clearInterval(window.__liveBgT);
+          var tries=0;window.__liveBgT=setInterval(function(){
+            try{
+              if(!document.hidden||!GL.on){clearInterval(window.__liveBgT);return}
+              try{if(GL.ac&&GL.ac.state==='suspended')GL.ac.resume()}catch(e1){}
+              tries++;
+              if(tries>=2&&Date.now()-(GL.lastFrame||0)>2500){clearInterval(window.__liveBgT);window.__liveBg=false;prepBg()}
+            }catch(e2){}
+          },1500);
+          return}
+        if(talk||GL.on)prepBg();return}
+      try{var tr=JSON.parse(localStorage.getItem('ar_dbg')||'[]');localStorage.removeItem('ar_dbg')}catch(e){}
+      if(window.__nlOn&&window.__nlDirect){nlDirectNote('back')}
+      else if(window.__nlOn){nlStop()}
+      if(window.__liveBg){window.__liveBg=false;clearInterval(window.__liveBgT);
+        try{if(GL.ready&&GL.ws&&GL.ws.readyState===1){GL.warm=true;setTimeout(function(){GL.warm=false},6000);GL.ws.send(JSON.stringify({realtimeInput:{text:'SYSTEM NOTE (do not answer aloud, reply with one silent word): the user is back in the Archer app. Talk normally again: answer everything the user says to you.'}}))}}catch(e4){}try{if(GL.ac&&GL.ac.state==='suspended')GL.ac.resume()}catch(e3){}}
       if(!window.__autoBg)return;
       window.__autoBg=false;
       if(!bgModeOn()){vad.native=false;try{AndroidTTS.micOff()}catch(e){}}
@@ -1574,7 +1928,7 @@ if(!window.Android){
       +'Notice the user\'s mood from his words: if he is happy, share the joy; if he is sad, tired or stressed, be gentle and caring and listen first without lecturing. '
       +'Keep the thread: refer back to what was said earlier, and sometimes ask ONE natural follow-up question or bring up a related topic, but not every time, no needless questions, no repeating yourself, and if the user is busy or gives a short command just do it briefly. '
       +'Understand everyday Bangladeshi spoken Bangla and regional dialects (Dhaka, Chattogram, Sylhet, Noakhali, Barishal, Rajshahi, Rangpur and others), wrong pronunciation and incomplete sentences, and work out the intent from context; if it is truly unclear ask ONE short question. '
-      +'Answer in simple natural spoken Bangla in 1 to 3 very short sentences, under 40 words unless the user asks for detail (your words are read aloud and speed matters), with warmth, light humor and personality, and ALWAYS address the user as "বস" in every reply: everybody who talks to you, owner or guest, is called বস (the owner may also be called মালিক). '
+      +'Answer in simple natural spoken Bangla in 1 to 3 very short sentences, under 40 words unless the user asks for detail (your words are read aloud and speed matters), with warmth, light humor and personality, and '+(unlocked?'address the user as "মালিক '+owner+'" (he is the verified owner): say "মালিক '+owner+'" or "মালিক" often, to show you know who he is, but not in every single sentence, and never call him বস. ':'ALWAYS address the user as "বস" in every reply: this person is a guest, not the owner, so never call them মালিক. ')+''
       +'Use the remembered facts naturally and never ask again for something you already know. '+prefText()
       +'You cannot open apps yourself: the app opens them when the user says an app name with open, like "ফেসবুক খোলো". If the user asks to open an app and you are answering, do not say you cannot; say you did not catch the app name and ask which one (YouTube, Facebook, WhatsApp, TikTok, IMO...). '
       +'MEMORY: only when the user clearly tells you a lasting personal fact or preference about himself, or says to remember something, add at the very end of your reply a new line exactly like [[MEM: short Bangla fact]]. Never mention this tag, and never save passwords, secret codes or phone numbers. '
@@ -1587,7 +1941,7 @@ if(!window.Android){
 
   function lines(){
     var st=$('stage').getBoundingClientRect(),svg=$('lines'),u=st.width/460;svg.setAttribute('viewBox','0 0 '+st.width+' '+st.height);
-    var orb=$('orb').getBoundingClientRect(),tx=orb.left-st.left+6,cy=orb.top-st.top+orb.height/2;
+    var orb=$('orb').getBoundingClientRect(),tx=orb.left-st.left+orb.width*0.07,cy=orb.top-st.top+orb.height/2;
     var cols={memory:'#27e3ff',chat:'#ff9a2e',soul:'#e9f5ee',setting:'#1fe86b'},h='';
     Array.prototype.forEach.call(document.querySelectorAll('.node'),function(n,i){
       var r=n.getBoundingClientRect(),x=r.right-st.left,y=r.top-st.top+r.height/2,ty=cy+[-19,-12,-1,8][i]*u,bx=x+[38,38,22,20][i]*u,dy=ty-y,sg=dy<0?-1:1,rr=Math.min(15*u,Math.abs(dy)/2),d=Math.abs(dy)<2?'M'+x+' '+y+' H'+tx:'M'+x+' '+y+' H'+(bx-rr)+' Q'+bx+' '+y+' '+bx+' '+(y+sg*rr)+' V'+(ty-sg*rr)+' Q'+bx+' '+ty+' '+(bx+rr)+' '+ty+' H'+tx;
@@ -1607,7 +1961,7 @@ if(!window.Android){
   var still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   function frame(){
     var W=cv.width,R=W*0.355,c=W/2;cx.clearRect(0,0,W,W);
-    ang+=0.006*speed*(aiOn?1:0.2);
+    ang+=0.026*speed*(aiOn?1:0.2);
     var ca=Math.cos(ang),sa=Math.sin(ang),tilt=0.4,ct=Math.cos(tilt),st=Math.sin(tilt);
     var g0=cx.createRadialGradient(c,c,0,c,c,R*1.05);g0.addColorStop(0,'rgba(190,255,235,.55)');g0.addColorStop(.4,'rgba(60,255,200,.22)');g0.addColorStop(1,'rgba(60,255,200,0)');
     cx.fillStyle=g0;cx.beginPath();cx.arc(c,c,R*1.05,0,6.283);cx.fill();
