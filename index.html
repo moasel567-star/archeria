@@ -101,7 +101,7 @@ ul.tasks li.done{color:var(--dim);text-decoration:line-through}
 </head><body><div class="app">
   <div class="hdr">
     <button class="sq nb" id="nbtn" aria-label="News"><i></i>LOG</button>
-    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v155</small></h1>
+    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v156</small></h1>
     <button class="sq" id="sq" aria-label="Settings">&#9881;</button>
   </div>
   <div class="row3">
@@ -539,7 +539,7 @@ if(!window.Android){
   }
 
   /* ===== ONE CONNECTION (v39 app): the app's native part holds the whole live talk from the start, so opening another app never cuts it ===== */
-  var NLOG=[];function nlog(m){try{var d=new Date();NLOG.push(d.getMinutes()+':'+d.getSeconds()+' '+m);if(NLOG.length>40)NLOG.shift()}catch(e){}}
+  var NLOG=[],CLOG=[];function nlog(m){try{var d=new Date(),t=d.getMinutes()+':'+d.getSeconds()+' '+m;NLOG.push(t);if(NLOG.length>40)NLOG.shift();if(/^cam/.test(m)){CLOG.push(t);if(CLOG.length>30)CLOG.shift()}}catch(e){}}
   var ND={on:false,tryI:0,ready:false,speaking:false,note:'',noteAt:0,nt:0,rapid:0,readyAt:0,waitSince:0,cur:null,wd:0};
   /* a page reload must never leave an old native talk running with nobody to run its tools */
   try{if(window.AndroidTTS&&AndroidTTS.hasNativeLive2&&AndroidTTS.hasNativeLive2())AndroidTTS.nativeLiveStop()}catch(e){}
@@ -715,6 +715,7 @@ if(!window.Android){
     if(/কণ্ঠ বদল|গলা বদল|voice change/i.test(q)){var gi=0;try{gi=(GV_ALL.indexOf(localStorage.getItem('ar_gv')||'Aoede')+1)%GV_ALL.length;localStorage.setItem('ar_gv',GV_ALL[gi]);localStorage.removeItem('ar_glm2')}catch(e){}return{t:'LIVE কণ্ঠ এখন: '+GV_ALL[gi]+'। LIVE বন্ধ করে আবার চালু করে শুনুন। পছন্দ না হলে আবার লিখুন: কণ্ঠ বদল'}}
     if(/সার্চ চালু|search on/i.test(q)){try{localStorage.setItem('ar_search','1')}catch(e){}return{t:'LIVE-এ Google সার্চ চালু হলো। কোটা শেষ হলে আবার নিজে বন্ধ হবে। LIVE আবার চালু করুন।'}}
     if(/সার্চ বন্ধ|search off/i.test(q)){try{localStorage.removeItem('ar_search')}catch(e){}return{t:'LIVE-এ Google সার্চ বন্ধ হলো। LIVE আবার চালু করুন।'}}
+    if(/ক্যামেরা লগ|camera log/i.test(q)){setTimeout(function(){try{open('<h2>CAMERA LOG</h2><div style="font-size:14px;line-height:1.6;word-break:break-all">'+(CLOG.length?CLOG.slice().reverse().map(function(x){return'<div style="margin-bottom:6px">'+esc(x)+'</div>'}).join(''):'ক্যামেরার কোনো লাইন নেই। আগে START CAMERA চেপে FRONT চাপুন, তারপর আবার লিখুন।')+'</div>')}catch(e){}},300);return{t:'ক্যামেরা লগ খুলছি…'}}
     if(/লাইভ লগ|live log/i.test(q)){setTimeout(function(){try{open('<h2>LIVE LOG</h2><div style="font-size:12.5px;line-height:1.5;word-break:break-all">'+(NLOG.length?NLOG.slice().reverse().map(function(x){return'<div style="margin-bottom:5px">'+esc(x)+'</div>'}).join(''):'খালি')+'</div>')}catch(e){}},300);return{t:'লগ খুলছি…'}}
     if(/কণ্ঠ তালিকা|voice list/i.test(q)&&window.AndroidTTS&&AndroidTTS.voiceNames)return{t:'বাংলা কণ্ঠ: '+AndroidTTS.voiceNames()};
     var pc=phoneCmd(q,s);if(pc)return pc;
@@ -1575,8 +1576,9 @@ if(!window.Android){
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('এই ব্রাউজারে ক্যামেরা চলে না, Chrome ব্যবহার করুন');return}
     camOff(true);
     var want=camFacing;
+    try{nlog('cam start '+want)}catch(x){}
     function open(c){return navigator.mediaDevices.getUserMedia({video:c,audio:false})}
-    function done(s){camStream=s;var v=$('pv');v.srcObject=s;try{v.play()}catch(e){}camUI(true)}
+    function done(s){try{nlog('cam OK '+want)}catch(x){}camStream=s;var v=$('pv');v.srcObject=s;try{v.play()}catch(e){}camUI(true)}
     function byDevice(){
       /* some phones refuse the facingMode word: pick the lens by its own id instead */
       return navigator.mediaDevices.enumerateDevices().then(function(ds){
