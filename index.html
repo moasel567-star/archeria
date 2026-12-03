@@ -102,7 +102,7 @@ ul.tasks li.done::before{background:radial-gradient(circle,var(--cyan) 0 42%,tra
 </head><body><div class="app">
   <div class="hdr">
     <button class="sq nb" id="nbtn" aria-label="News"><i></i>LOG</button>
-    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v165</small></h1>
+    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v166</small></h1>
     <button class="sq" id="sq" aria-label="Settings">&#9881;</button>
   </div>
   <div class="row3">
@@ -716,6 +716,8 @@ if(!window.Android){
     if(/কণ্ঠ বদল|গলা বদল|voice change/i.test(q)){var gi=0;try{gi=(GV_ALL.indexOf(localStorage.getItem('ar_gv')||'Aoede')+1)%GV_ALL.length;localStorage.setItem('ar_gv',GV_ALL[gi]);localStorage.removeItem('ar_glm2')}catch(e){}return{t:'LIVE কণ্ঠ এখন: '+GV_ALL[gi]+'। LIVE বন্ধ করে আবার চালু করে শুনুন। পছন্দ না হলে আবার লিখুন: কণ্ঠ বদল'}}
     if(/সার্চ চালু|search on/i.test(q)){try{localStorage.setItem('ar_search','1')}catch(e){}return{t:'LIVE-এ Google সার্চ চালু হলো। কোটা শেষ হলে আবার নিজে বন্ধ হবে। LIVE আবার চালু করুন।'}}
     if(/সার্চ বন্ধ|search off/i.test(q)){try{localStorage.removeItem('ar_search')}catch(e){}return{t:'LIVE-এ Google সার্চ বন্ধ হলো। LIVE আবার চালু করুন।'}}
+    if(/(?:ফোন|স্ক্রিন|মোবাইল)\s*(?:টা|টি)?\s*লক\s*(?:করো|কর|করে দাও|দাও)|lock (?:the |my )?(?:phone|screen)/i.test(q)){var lk='';try{lk=window.AndroidTTS&&AndroidTTS.lockPhone?String(AndroidTTS.lockPhone()):'none'}catch(e){lk='err'}
+      return{t:lk==='ok'?'ফোন লক করে দিলাম।':lk==='need'?'ফোনের অনুমতির পাতা খুলেছে, একবার "চালু করুন" চাপো, তারপর আবার বলো।':lk==='none'?'এই অ্যাপ সংস্করণে ফোন লক করা যায় না। নতুন অ্যাপ দরকার।':'ফোন লক করা গেল না।'}}
     if(/ক্যামেরা লগ|camera log/i.test(q)){setTimeout(function(){try{open('<h2>CAMERA LOG</h2><div style="font-size:14px;line-height:1.6;word-break:break-all">'+(CLOG.length?CLOG.slice().reverse().map(function(x){return'<div style="margin-bottom:6px">'+esc(x)+'</div>'}).join(''):'ক্যামেরার কোনো লাইন নেই। আগে START CAMERA চেপে FRONT চাপুন, তারপর আবার লিখুন।')+'</div>')}catch(e){}},300);return{t:'ক্যামেরা লগ খুলছি…'}}
     if(/লাইভ লগ|live log/i.test(q)){setTimeout(function(){try{open('<h2>LIVE LOG</h2><div style="font-size:12.5px;line-height:1.5;word-break:break-all">'+(NLOG.length?NLOG.slice().reverse().map(function(x){return'<div style="margin-bottom:5px">'+esc(x)+'</div>'}).join(''):'খালি')+'</div>')}catch(e){}},300);return{t:'লগ খুলছি…'}}
     if(/কণ্ঠ তালিকা|voice list/i.test(q)&&window.AndroidTTS&&AndroidTTS.voiceNames)return{t:'বাংলা কণ্ঠ: '+AndroidTTS.voiceNames()};
@@ -1355,6 +1357,12 @@ if(!window.Android){
         var an=String(args&&args.name||'').trim();
         if(an&&!appByName(an.toLowerCase())&&window.AndroidTTS&&AndroidTTS.hasAppSearch&&AndroidTTS.hasAppSearch()){goUrl('archer://appname/'+encodeURIComponent(an));return 'Opening '+an+' if it is installed on the phone.'+batHint()}
         var r=reply(an+' খোলো');return (r&&r.t?r.t:'done')+batHint()}
+      if(name==='lock_phone'){
+        if(window.AndroidTTS&&AndroidTTS.lockPhone){var lr='';try{lr=String(AndroidTTS.lockPhone())}catch(e){lr='err'}
+          if(lr==='ok')return 'The phone is being locked now. Say one very short sentence, for example that you locked it.';
+          if(lr==='need')return 'A permission screen was opened on the phone. Tell him in one short sentence to press the activate button (চালু করুন) once, and then ask you again.';
+          return 'Locking the phone did not work. Say so plainly in one short sentence.'}
+        return 'This version of the app cannot lock the phone. Say so in one short sentence.'}
       if(name==='go_home'){setTimeout(function(){goUrl('archer://home')},700);return 'Going to the home screen now. Say one short sentence that you came to the home screen.'}
       if(name==='get_time')return 'Now: '+dayNow()+'. Use only this part of the day in your greeting, never another one.';
       if(name==='get_news'){var tp=String(args&&args.topic||'latest top news today').trim();
@@ -1440,6 +1448,7 @@ if(!window.Android){
           {name:'call_contact',description:'Phone call a person. Call this when the user asks to call or phone someone, by contact name or by number. Only when you clearly understood who.',parameters:{type:'OBJECT',properties:{who:{type:'STRING',description:'Contact name exactly as the user said it, or the phone number'}},required:['who']}},
           {name:'send_sms',description:'Send a text message (SMS) to a person. Call this when the user asks to message or text someone. Only when you clearly understood both the person and the message.',parameters:{type:'OBJECT',properties:{who:{type:'STRING',description:'Contact name exactly as the user said it, or the phone number'},text:{type:'STRING',description:'The message text to send, in the language the user dictated'}},required:['who','text']}},
           {name:'play_youtube',description:'Search and play a song or video on YouTube',parameters:{type:'OBJECT',properties:{song:{type:'STRING',description:'Song or video name'}},required:['song']}},
+          {name:'lock_phone',description:'Lock the phone screen now. Call this when the user says lock the phone, lock the screen, or ফোন লক করো.',parameters:{type:'OBJECT',properties:{}}},
           {name:'go_home',description:'Go to the phone home screen. Call this when the user says go home, home screen, or asks to leave the current app and show the home screen.',parameters:{type:'OBJECT',properties:{}}},
           {name:'get_time',description:'Get the real current time, date and part of the day in Bangladesh. Call this before you greet the user with a time word (Good Morning, Good Afternoon, Good Evening) and whenever he asks the time or date.',parameters:{type:'OBJECT',properties:{}}},
           {name:'get_news',description:'Find real information from the internet on ANY topic, any country, any event, any person or place, any year: news, what happened, wages, prices, weather, sports results, anything the user asks that can be found online. Call this every time the user asks for such information. It also shows the results on the screen.',parameters:{type:'OBJECT',properties:{topic:{type:'STRING',description:'The search topic in English, e.g. latest AI news today, Bangladesh garment worker wage latest news'},keywords:{type:'ARRAY',items:{type:'STRING'},description:'6 to 12 words that would appear in a headline that really matches the question, in BOTH Bangla script and English, with synonyms. Example for wage news: বেতন, মজুরি, শ্রমিক, গার্মেন্ট, পোশাক, wage, salary, garment. Headlines are mostly Bangla, so include Bangla words. Leave empty only for plain top news with no special topic.'}},required:['topic']}},
@@ -1450,7 +1459,7 @@ if(!window.Android){
       if(c[3]&&!window.__dNoLang)setup.setup.generationConfig.speechConfig.languageCode='bn-BD';
       if(c[2]){
         // weak mic: keep 0.3s before the first word so word starts are not lost; wait 0.5s of silence so a short pause does not cut the sentence
-        setup.setup.realtimeInputConfig={automaticActivityDetection:{startOfSpeechSensitivity:'START_SENSITIVITY_LOW',endOfSpeechSensitivity:'END_SENSITIVITY_HIGH',prefixPaddingMs:300,silenceDurationMs:520}};
+        setup.setup.realtimeInputConfig={automaticActivityDetection:{startOfSpeechSensitivity:'START_SENSITIVITY_LOW',endOfSpeechSensitivity:'END_SENSITIVITY_HIGH',prefixPaddingMs:300,silenceDurationMs:400}};
         if(!/3\.8-live/.test(c[0]))setup.setup.generationConfig.thinkingConfig={thinkingBudget:0};
       }
       return setup;
