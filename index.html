@@ -111,7 +111,7 @@ ul.tasks li.done::before{background:radial-gradient(circle,var(--cyan) 0 42%,tra
 </head><body><div class="app">
   <div class="hdr">
     <button class="sq nb" id="nbtn" aria-label="News"><i></i>LOG</button>
-    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v173</small></h1>
+    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v175</small></h1>
     <button class="sq" id="sq" aria-label="Settings">&#9881;</button>
   </div>
   <div class="row3">
@@ -1375,6 +1375,14 @@ if(!window.Android){
         var an=String(args&&args.name||'').trim();
         if(an&&!appByName(an.toLowerCase())&&window.AndroidTTS&&AndroidTTS.hasAppSearch&&AndroidTTS.hasAppSearch()){goUrl('archer://appname/'+encodeURIComponent(an));return 'Opening '+an+' if it is installed on the phone.'+batHint()}
         var r=reply(an+' খোলো');return (r&&r.t?r.t:'done')+batHint()}
+      if(name==='set_voice_mode'){
+        var vm=String((args&&args.mode)||'').toLowerCase();var va=(/^m|ছেলে|boy|man/.test(vm))?'m':'f';
+        if(!window.__arSetAv)return 'This version cannot switch the voice. Say so in one short sentence.';
+        var same=false;try{same=(localStorage.getItem('ar_av')===va)}catch(e){}
+        if(same)return 'The voice is already '+(va==='m'?'male':'female')+'. Say so in one short sentence.';
+        window.__arSetAv(va);
+        setTimeout(function(){try{var lb=$('lvlive');lb.click();setTimeout(function(){lb.click()},1100)}catch(e){}},2600);
+        return 'The voice will change to '+(va==='m'?'a male voice':'a female voice')+' in a few seconds and the call will reconnect by itself. Say ONE very short sentence now, for example that you are going to the '+(va==='m'?'boy':'girl')+' voice, and nothing more.';}
       if(name==='lock_phone'){
         if(window.AndroidTTS&&AndroidTTS.lockPhone){var lr='';try{lr=String(AndroidTTS.lockPhone())}catch(e){lr='err'}
           if(lr==='ok')return 'The phone is being locked now. Say one very short sentence, for example that you locked it.';
@@ -1466,6 +1474,7 @@ if(!window.Android){
           {name:'call_contact',description:'Phone call a person. Call this when the user asks to call or phone someone, by contact name or by number. Only when you clearly understood who.',parameters:{type:'OBJECT',properties:{who:{type:'STRING',description:'Contact name exactly as the user said it, or the phone number'}},required:['who']}},
           {name:'send_sms',description:'Send a text message (SMS) to a person. Call this when the user asks to message or text someone. Only when you clearly understood both the person and the message.',parameters:{type:'OBJECT',properties:{who:{type:'STRING',description:'Contact name exactly as the user said it, or the phone number'},text:{type:'STRING',description:'The message text to send, in the language the user dictated'}},required:['who','text']}},
           {name:'play_youtube',description:'Search and play a song or video on YouTube',parameters:{type:'OBJECT',properties:{song:{type:'STRING',description:'Song or video name'}},required:['song']}},
+          {name:'set_voice_mode',description:'Switch your own voice between a man and a woman. Call this when the user says go to male voice, boy voice, ছেলের কণ্ঠে যাও, ছেলে কণ্ঠ, or female voice, girl voice, মেয়ের কণ্ঠে যাও, মেয়ে কণ্ঠ.',parameters:{type:'OBJECT',properties:{mode:{type:'STRING',description:'male or female'}},required:['mode']}},
           {name:'lock_phone',description:'Lock the phone screen now. Call this when the user says lock the phone, lock the screen, or ফোন লক করো.',parameters:{type:'OBJECT',properties:{}}},
           {name:'go_home',description:'Go to the phone home screen. Call this when the user says go home, home screen, or asks to leave the current app and show the home screen.',parameters:{type:'OBJECT',properties:{}}},
           {name:'get_time',description:'Get the real current time, date and part of the day in Bangladesh. Call this before you greet the user with a time word (Good Morning, Good Afternoon, Good Evening) and whenever he asks the time or date.',parameters:{type:'OBJECT',properties:{}}},
@@ -2068,14 +2077,18 @@ if(!window.Android){
   }
   var cur='orb';try{cur=localStorage.getItem('ar_av')||'orb'}catch(e){}
   cur=show(cur);
-  g('avsw').addEventListener('click',function(e){
-    var b=e.target;if(!b||b.tagName!=='BUTTON')return;
-    var a=b.getAttribute('data-a');if(a===cur)return;
+  function apply(a,quiet){
+    if(a===cur)return;
     cur=show(a);
     try{localStorage.setItem('ar_av',cur)}catch(x){}
     if(VOICE[a]){try{localStorage.setItem('ar_gv',VOICE[a]);localStorage.removeItem('ar_glm2')}catch(x){}
-      say(a==='f'?'মেয়ের কণ্ঠ ঠিক হলো। LIVE বন্ধ করে আবার চালু করলে শুনবে।':'ছেলের কণ্ঠ ঠিক হলো। LIVE বন্ধ করে আবার চালু করলে শুনবে।')}
+      if(!quiet)say(a==='f'?'মেয়ের কণ্ঠ ঠিক হলো। LIVE বন্ধ করে আবার চালু করলে শুনবে।':'ছেলের কণ্ঠ ঠিক হলো। LIVE বন্ধ করে আবার চালু করলে শুনবে।')}
+  }
+  g('avsw').addEventListener('click',function(e){
+    var b=e.target;if(!b||b.tagName!=='BUTTON')return;
+    apply(b.getAttribute('data-a'),false);
   });
+  window.__arSetAv=function(a){apply(a,true);say(a==='m'?'ছেলের কণ্ঠে যাচ্ছি…':'মেয়ের কণ্ঠে যাচ্ছি…')};
 })();
 </script>
 </body></html>
