@@ -53,7 +53,12 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(-
 #orbw{position:absolute;right:calc(var(--u)*2);top:calc(var(--u)*13);width:59.5%}
 #orb{width:100%;height:auto;aspect-ratio:1;border-radius:50%;border:calc(var(--u)*1.6) solid rgba(70,235,215,.85);background:radial-gradient(circle at 50% 50%,rgba(40,255,200,.62) 0,rgba(20,200,170,.42) 28%,rgba(8,110,100,.34) 55%,rgba(2,34,34,.9) 100%);display:block;box-shadow:0 0 calc(var(--u)*18) rgba(40,255,210,.45),inset 0 0 calc(var(--u)*26) rgba(40,255,210,.35)}
 #avimg{position:absolute;left:calc(var(--u)*1.6);top:calc(var(--u)*1.6);width:calc(100% - var(--u)*3.2);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#03120f 0,#010504 100%);overflow:hidden;display:none;z-index:1;pointer-events:none;animation:avb 3.6s ease-in-out infinite}
-#avimg img{position:absolute;left:11%;top:11%;width:78%;height:78%;object-fit:cover;border-radius:50%;-webkit-mask-image:radial-gradient(circle closest-side,#000 78%,transparent 100%);mask-image:radial-gradient(circle closest-side,#000 78%,transparent 100%)}
+#avimg .avw{position:absolute;left:11%;top:11%;width:78%;height:78%;border-radius:50%;overflow:hidden;-webkit-mask-image:radial-gradient(circle closest-side,#000 78%,transparent 100%);mask-image:radial-gradient(circle closest-side,#000 78%,transparent 100%)}
+#avimg .avw img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}
+#avimg .avw img.hair{will-change:transform;animation:avh 4.2s ease-in-out infinite;transform-origin:55% 30%;-webkit-mask-image:var(--hm);mask-image:var(--hm)}
+#avimg[data-a="f"]{--hm:radial-gradient(ellipse 30% 44% at 22% 50%,#000 50%,transparent 100%),radial-gradient(ellipse 40% 20% at 46% 15%,#000 50%,transparent 100%),radial-gradient(ellipse 12% 36% at 85% 40%,#000 40%,transparent 100%)}
+#avimg[data-a="m"]{--hm:radial-gradient(ellipse 36% 26% at 50% 22%,#000 55%,transparent 100%),radial-gradient(ellipse 14% 16% at 24% 36%,#000 50%,transparent 100%),radial-gradient(ellipse 14% 16% at 78% 34%,#000 50%,transparent 100%)}
+@keyframes avh{0%,100%{transform:translate(-.9%,0) rotate(-1.7deg) skewX(-1.6deg)}50%{transform:translate(1.1%,.4%) rotate(1.8deg) skewX(1.8deg)}}
 @keyframes avb{0%,100%{filter:brightness(.95) drop-shadow(0 0 calc(var(--u)*3) rgba(70,255,225,.35))}50%{filter:brightness(1.12) drop-shadow(0 0 calc(var(--u)*8) rgba(70,255,225,.8))}}
 #orbw #spk{z-index:3;text-shadow:0 0 6px #000,0 0 10px #000}
 #avsw{position:absolute;left:0;right:0;top:calc(var(--u)*-31);display:flex;justify-content:center;z-index:4}
@@ -111,7 +116,7 @@ ul.tasks li.done::before{background:radial-gradient(circle,var(--cyan) 0 42%,tra
 </head><body><div class="app">
   <div class="hdr">
     <button class="sq nb" id="nbtn" aria-label="News"><i></i>LOG</button>
-    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v176</small></h1>
+    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v177</small></h1>
     <button class="sq" id="sq" aria-label="Settings">&#9881;</button>
   </div>
   <div class="row3">
@@ -2065,12 +2070,14 @@ if(!window.Android){
   var VOICE={f:'Aoede',m:'Charon'};
   var g=function(i){return document.getElementById(i)};
   var box=document.createElement('div');box.id='avimg';
-  var img=document.createElement('img');img.alt='';box.appendChild(img);
+  var wrap=document.createElement('div');wrap.className='avw';box.appendChild(wrap);
+  var img=document.createElement('img');img.alt='';wrap.appendChild(img);
+  var img2=document.createElement('img');img2.alt='';img2.className='hair';wrap.appendChild(img2);
   var ow=g('orbw');ow.insertBefore(box,g('spk'));
   var hint=document.createElement('div');hint.id='avhint';document.body.appendChild(hint);
   function say(t){hint.textContent=t;hint.style.display='block';clearTimeout(say.t);say.t=setTimeout(function(){hint.style.display='none'},3800)}
   function show(a){
-    if(a==='orb'||!IMG[a]){box.style.display='none';a='orb'}else{img.src=IMG[a];box.style.display='block'}
+    if(a==='orb'||!IMG[a]){box.style.display='none';a='orb'}else{img.src=IMG[a];img2.src=IMG[a];box.setAttribute('data-a',a);box.style.display='block'}
     var bs=g('avsw').getElementsByTagName('button');
     for(var i=0;i<bs.length;i++)bs[i].className=(bs[i].getAttribute('data-a')===a)?'on':'';
     return a;
