@@ -116,7 +116,7 @@ ul.tasks li.done::before{background:radial-gradient(circle,var(--cyan) 0 42%,tra
 </head><body><div class="app">
   <div class="hdr">
     <button class="sq nb" id="nbtn" aria-label="News"><i></i>LOG</button>
-    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v189</small></h1>
+    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v190</small></h1>
     <button class="sq" id="sq" aria-label="Settings">&#9881;</button>
   </div>
   <div class="row3">
@@ -734,7 +734,11 @@ if(!window.Android){
     if(/(?:ফোন|স্ক্রিন|মোবাইল)\s*(?:টা|টি)?\s*লক\s*(?:করো|কর|করে দাও|দাও)|lock (?:the |my )?(?:phone|screen)/i.test(q)){var gdl=guard();if(gdl)return gdl;var lk='';try{lk=window.AndroidTTS&&AndroidTTS.lockPhone?String(AndroidTTS.lockPhone()):'none'}catch(e){lk='err'}
       return{t:lk==='ok'?'ফোন লক করে দিলাম।':lk==='need'?'ফোনের অনুমতির পাতা খুলেছে, একবার "চালু করুন" চাপো, তারপর আবার বলো।':lk==='none'?'এই অ্যাপ সংস্করণে ফোন লক করা যায় না। নতুন অ্যাপ দরকার।':'ফোন লক করা গেল না।'}}
     if(/ক্যামেরা লগ|camera log/i.test(q)){setTimeout(function(){try{open('<h2>CAMERA LOG</h2><div style="font-size:14px;line-height:1.6;word-break:break-all">'+(CLOG.length?CLOG.slice().reverse().map(function(x){return'<div style="margin-bottom:6px">'+esc(x)+'</div>'}).join(''):'ক্যামেরার কোনো লাইন নেই। আগে START CAMERA চেপে FRONT চাপুন, তারপর আবার লিখুন।')+'</div>')}catch(e){}},300);return{t:'ক্যামেরা লগ খুলছি…'}}
-    if(/লাইভ লগ|live log/i.test(q)){setTimeout(function(){try{open('<h2>LIVE LOG</h2><div style="font-size:12.5px;line-height:1.5;word-break:break-all">'+(NLOG.length?NLOG.slice().reverse().map(function(x){return'<div style="margin-bottom:5px">'+esc(x)+'</div>'}).join(''):'খালি')+'</div>')}catch(e){}},300);return{t:'লগ খুলছি…'}}
+    if(/লাইভ লগ|live log/i.test(q)){setTimeout(function(){try{open('<h2>LIVE LOG</h2><div class="bar2"><button id="rpc">COPY REPORT</button></div><textarea id="rpt" readonly style="width:100%;height:90px;margin:8px 0;font-size:11px;background:#000;color:#9f9;border:1px solid #2e6;border-radius:8px;padding:6px"></textarea><div style="font-size:12.5px;line-height:1.5;word-break:break-all">'+(NLOG.length?NLOG.slice().reverse().map(function(x){return'<div style="margin-bottom:5px">'+esc(x)+'</div>'}).join(''):'খালি')+'</div>',function(){
+        var rp=arReport();var ta=$('rpt');ta.value=rp;
+        $('rpc').onclick=function(){var ok=false;try{ta.focus();ta.select();ta.setSelectionRange(0,rp.length+10);ok=document.execCommand('copy')}catch(e1){}
+          if(!ok&&navigator.clipboard&&navigator.clipboard.writeText){try{navigator.clipboard.writeText(rp);ok=true}catch(e2){}}
+          toast(ok?'Report copied. Paste it to Claude':'Press and hold the box, then Copy')}})}catch(e){}},300);return{t:'লগ খুলছি… (COPY REPORT বাটন চাপো)'}}
     if(/কণ্ঠ তালিকা|voice list/i.test(q)&&window.AndroidTTS&&AndroidTTS.voiceNames)return{t:'বাংলা কণ্ঠ: '+AndroidTTS.voiceNames()};
     var pc=phoneCmd(q,s);if(pc)return pc;
     var agm=agentMatch(q,s);if(agm)return agm;
@@ -879,7 +883,22 @@ if(!window.Android){
   }
   drawTasks();
 
-  function open(html,after){$('box').style.cssText='';$('sheet').style.cssText='';$('box').innerHTML=html+'<button class="x" id="cls">Close</button>';$('sheet').className='sheet open';$('cls').onclick=close;if(after)after()}
+  function arReport(){
+  var L=[];function A(x){L.push(x)}
+  try{
+    var vm=(document.body.innerText.match(/v\d{3}/)||['?'])[0];
+    A('ARCHER REPORT '+new Date().toLocaleString()+' | page '+vm+' | UA '+navigator.userAgent.replace(/\s+/g,' ').slice(0,110));
+    var c=navigator.connection||{};A('NET online='+navigator.onLine+' type='+(c.effectiveType||'?')+' rtt='+(c.rtt||'?')+'ms down='+(c.downlink||'?')+'Mbps');
+    var gv='',av='',sn='';try{gv=localStorage.getItem('ar_gv')||'';av=localStorage.getItem('ar_av')||'';sn=localStorage.getItem('ar_sens')||''}catch(e){}
+    A('SET voice='+gv+' avatar='+av+' sens='+sn+' owner='+(typeof unlocked!=='undefined'&&unlocked?'yes':'no'));
+    A('LIVE GL.on='+(typeof GL!=='undefined'?(GL.on+' ready='+GL.ready+' speaking='+GL.speaking+' toolBusy='+GL.toolBusy):'?')+' | native ND.on='+(typeof ND!=='undefined'?(ND.on+' ready='+ND.ready):'?')+' | camera='+(typeof camStream!=='undefined'&&camStream?'on':'off')+' | hasApp='+(window.AndroidTTS?'yes':'no'));
+    A('RECENT TALK: '+((window.__recent||[]).join(' | ')||'none'));
+    A('LOG (mm:ss, newest last):');
+    NLOG.forEach(function(x){A(x)});
+  }catch(e){A('report error '+e)}
+  return L.join('\n').replace(/AIza[0-9A-Za-z_\-]{20,}/g,'[key]').replace(/key=[^&\s]+/g,'key=[hidden]');
+}
+function open(html,after){$('box').style.cssText='';$('sheet').style.cssText='';$('box').innerHTML=html+'<button class="x" id="cls">Close</button>';$('sheet').className='sheet open';$('cls').onclick=close;if(after)after()}
   function close(){$('sheet').className='sheet'}
   $('sheet').addEventListener('click',function(e){if(e.target===$('sheet'))close()});
   function pMemory(){open('<h2>MEMORY</h2>'+(mem.length?'<ul>'+mem.map(function(m){return'<li>'+esc(m)+'</li>'}).join('')+'</ul>':'<p>Nothing saved yet. In CHAT say "remember my favorite color is blue".</p>')+'<button class="x" id="clr">Clear memory</button>',function(){$('clr').onclick=function(){mem=[];save('ar_mem',mem);pMemory()}})}
