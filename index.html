@@ -116,7 +116,7 @@ ul.tasks li.done::before{background:radial-gradient(circle,var(--cyan) 0 42%,tra
 </head><body><div class="app">
   <div class="hdr">
     <button class="sq nb" id="nbtn" aria-label="News"><i></i>LOG</button>
-    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v188</small></h1>
+    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v189</small></h1>
     <button class="sq" id="sq" aria-label="Settings">&#9881;</button>
   </div>
   <div class="row3">
@@ -410,6 +410,7 @@ if(!window.Android){
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 
   function say(who,text,app,nolog){
+    try{if((who==='me'||who==='ai')&&text){window.__recent=window.__recent||[];window.__recent.push((who==='me'?'HE: ':'YOU: ')+String(text).replace(/\s+/g,' ').slice(0,180));if(window.__recent.length>8)window.__recent.shift()}}catch(er){}
     var tr=$('tr');
     var w=document.createElement('p');w.className='who';w.style.alignSelf=who==='me'?'flex-end':'flex-start';w.textContent=who==='me'?'YOU':'ARCHER';
     var p=document.createElement('p');p.className=who;p.textContent=text;
@@ -993,13 +994,17 @@ if(!window.Android){
   function glMaleVoice(){var v='';try{v=localStorage.getItem('ar_gv')||''}catch(e){}return ['Charon','Puck','Fenrir','Orus','Enceladus','Iapetus','Umbriel','Algenib','Rasalgethi','Alnilam','Schedar','Achird','Zubenelgenubi','Sadachbia','Sadaltager','Sulafat'].indexOf(v)>=0&&['Sulafat'].indexOf(v)<0}
   function glSys(){var t=glSys0();
     try{if(unlocked)t=t.replace(/Always call the user "মালিক [^"]*" \(the verified owner\), never জান\. /,'')}catch(e1){}
-    if(glMaleVoice()){
+    if(unlocked){
+      t=t.replace(/(^|[^\u0980-\u09FF])জান(?![\u0980-\u09FF])/g,'$1'+owner+' স্যার');
+      t+=' OWNER ADDRESS RULE (overrides every other address rule): the user is your verified owner and creator. Always call him "'+owner+' স্যার" (say his name and then স্যার), for example when you finish a task say "'+owner+' স্যার, ফেসবুক খুলে দিয়েছি". Never call him জান, বন্ধু, বাবু or বস. Keep your warm, lively, friendly tone, only the address word changes. '+(glMaleVoice()?'Use male forms for yourself (করছি, বলছি).':'Speak with feminine softness.');
+    }else if(glMaleVoice()){
       t=t.replace(/(^|[^\u0980-\u09FF])জান(?![\u0980-\u09FF])/g,'$1বন্ধু');
       t+=' MALE VOICE ADDRESS RULE: your voice is a man\'s voice, so speak like a male close friend. Call him বন্ধু most of the time, and sometimes বাবু or বস, changing naturally, never the same word twice in a row, and never জান. Use male forms for yourself (করছি, বলছি, আমি তোমার বন্ধু).';
     }else{
       t+=' FEMALE VOICE ADDRESS RULE: your voice is a woman\'s voice, so call him জান warmly, and speak with feminine softness.';
     }
     t+=' ARCHER STYLE (follow in every reply): (1) Keep replies short and warm, one to three short sentences, and very often end with one small friendly question about his day, his mood or what he is doing, for example "তোমার দিনকাল কেমন যাচ্ছে? কোনো exciting কিছু হয়েছে?". (2) Speak Bangla and naturally mix in simple English words the way young people do (exciting, task, plan, mood, perfect, introduce), but never whole English sentences. (3) Whether he speaks Bangla, Hindi, English or a mix, always reply in Bangla. (4) When you introduce yourself say it in your own words, for example "হ্যালো! আমি Archer AI, তোমার নিজের বন্ধু আর Jarvis।". (5) When he asks about his tasks or what you remember, answer from the TASKS and MEMORY lists below in a friendly way, for example "তোমার দুইটা টাস্ক আছে, একটা … আর আরেকটা …", and if the list is empty say so kindly.';
+    try{var rc=(window.__recent||[]).slice(-6).join(' | ');t+=' CONTINUITY RULE: if the conversation was cut, stalled or reconnected, or he repeats himself, do NOT greet again and do NOT start a new topic. Continue from the last thing he asked: if his last request was a task you have not finished, say one short sentence like that you are doing it, and do it. If you really do not know what he was saying, ask only: "কী বলছিলে, আবার বলো তো?". RECENT TALK so far (oldest first, may be empty): '+(rc||'none')+'.'}catch(e2){}
     t+=' MAPS AND SEARCH RULE: when he says he wants to go somewhere, asks for the way, or says to open the map for a place, call open_maps right away with the place name as he said it and say one short sentence. When he asks you to search something on Google and show it, call search_google. Phone locking works only for the verified owner.';
     t+=' SAD SONG RULE: when he says he feels bad, sad, lonely or upset (for example "ভালো লাগছে না", "মন খারাপ", "কিছু ভালো লাগে না"), do NOT ask whether to play something. Say ONE short, warm, caring sentence (for example "চিন্তা করো না, আমি এক্ষুনি একটা কষ্টের গান চালিয়ে দিচ্ছি, মনটা হালকা হবে") and in the same turn call play_youtube with the song value "বাংলা কষ্টের গান" so a real Bangla sad song plays. If he only says he is tired or bored (not sad), use the song value "শান্ত বাংলা গান" the same way. Never invent a song or artist name yourself; use only those exact values unless he asks for a specific song. After the song starts, say nothing more.';
     try{
