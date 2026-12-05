@@ -116,7 +116,7 @@ ul.tasks li.done::before{background:radial-gradient(circle,var(--cyan) 0 42%,tra
 </head><body><div class="app">
   <div class="hdr">
     <button class="sq nb" id="nbtn" aria-label="News"><i></i>LOG</button>
-    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v193</small></h1>
+    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v194</small></h1>
     <button class="sq" id="sq" aria-label="Settings">&#9881;</button>
   </div>
   <div class="row3">
@@ -1552,7 +1552,7 @@ function open(html,after){$('box').style.cssText='';$('sheet').style.cssText='';
       if(c[3]&&!window.__dNoLang)setup.setup.generationConfig.speechConfig.languageCode='bn-BD';
       if(c[2]){
         // weak mic: keep 0.3s before the first word so word starts are not lost; wait 0.5s of silence so a short pause does not cut the sentence
-        setup.setup.realtimeInputConfig={automaticActivityDetection:{startOfSpeechSensitivity:'START_SENSITIVITY_HIGH',endOfSpeechSensitivity:'END_SENSITIVITY_LOW',prefixPaddingMs:450,silenceDurationMs:650}};
+        setup.setup.realtimeInputConfig={automaticActivityDetection:{startOfSpeechSensitivity:'START_SENSITIVITY_LOW',endOfSpeechSensitivity:'END_SENSITIVITY_HIGH',prefixPaddingMs:300,silenceDurationMs:400}};
         if(!/3\.8-live/.test(c[0]))setup.setup.generationConfig.thinkingConfig={thinkingBudget:0};
       }
       return setup;
