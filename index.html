@@ -116,7 +116,7 @@ ul.tasks li.done::before{background:radial-gradient(circle,var(--cyan) 0 42%,tra
 </head><body><div class="app">
   <div class="hdr">
     <button class="sq nb" id="nbtn" aria-label="News"><i></i>LOG</button>
-    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v196</small></h1>
+    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v197</small></h1>
     <button class="sq" id="sq" aria-label="Settings">&#9881;</button>
   </div>
   <div class="row3">
@@ -1590,8 +1590,30 @@ function open(html,after){$('box').style.cssText='';$('sheet').style.cssText='';
     $('lvlive').classList.remove('on');
     if(was)$('spk').innerHTML='&bull; READY &bull;';
   }
+
+  /* OFFLINE BANNER: no internet = mic stays closed, a quiet banner stays until the net is back */
+  function offBlock(){offCheck();if(navigator.onLine===false){var b=document.getElementById('offb');if(b){b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit')}return true}return false}
+  function offCheck(){
+    var b=document.getElementById('offb');
+    if(!b){
+      var st=document.createElement('style');
+      st.textContent='#offb{position:fixed;left:12px;right:12px;top:10px;z-index:99999;display:none;align-items:center;gap:12px;background:#1b2a22;color:#e8fff2;border:1px solid #2e5a43;border-radius:16px;padding:12px 14px;font:600 15px/1.35 sans-serif;box-shadow:0 6px 20px #0008}#offb.on{display:flex}#offb.hit{animation:offh .5s}@keyframes offh{30%{transform:translateX(-6px)}60%{transform:translateX(6px)}}#offb b{flex:1;font-weight:600}#offb button{background:none;border:0;color:#7dffb0;font-size:22px;padding:2px 6px}';
+      document.head.appendChild(st);
+      b=document.createElement('div');b.id='offb';
+      b.innerHTML='<span style="font-size:22px">&#128246;</span><b>ইন্টারনেট নেই। সংযোগ দিলে মাইক চালু হবে।</b><button id="offr" aria-label="retry">&#8635;</button>';
+      document.body.appendChild(b);
+      document.getElementById('offr').onclick=function(){offCheck();if(navigator.onLine!==false)toast('ইন্টারনেট ফিরেছে')};
+    }
+    var off=navigator.onLine===false;
+    b.classList.toggle('on',off);
+    if(off&&GL.on){try{glStop()}catch(e){}}
+  }
+  window.addEventListener('offline',offCheck);window.addEventListener('online',offCheck);
+  document.addEventListener('visibilitychange',offCheck);
+  setTimeout(offCheck,300);
   function glStart(){
     if(GL.on){glStop();return}
+    if(offBlock())return;
     var key=glKey();
     if(!key){toast('আগে Settings-এ Gemini key বসান');return}
     if(talk){try{$('stop').click()}catch(e){}}
@@ -1626,7 +1648,7 @@ function open(html,after){$('box').style.cssText='';$('sheet').style.cssText='';
       toast('LIVE শুরু হয়নি: '+m);glStop();
     });
   }
-  $('lvlive').onclick=function(){if(ND.on){nlDirectStop();return}if(directOK()&&!GL.on){nlDirectStart();return}glStart()};
+  $('lvlive').onclick=function(){if(ND.on){nlDirectStop();return}if(!ND.on&&!GL.on&&offBlock())return;if(directOK()&&!GL.on){nlDirectStart();return}glStart()};
   $('stop').addEventListener('click',function(){if(GL.on)glStop();if(ND.on)nlDirectStop()});
 
   function pSetting(){
