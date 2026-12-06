@@ -116,7 +116,7 @@ ul.tasks li.done::before{background:radial-gradient(circle,var(--cyan) 0 42%,tra
 </head><body><div class="app">
   <div class="hdr">
     <button class="sq nb" id="nbtn" aria-label="News"><i></i>LOG</button>
-    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v197</small></h1>
+    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v198</small></h1>
     <button class="sq" id="sq" aria-label="Settings">&#9881;</button>
   </div>
   <div class="row3">
@@ -1839,7 +1839,7 @@ $('snb').onclick=function(){var v=sensV(),n=v>=1?0.7:(v>=0.65?0.45:1.0);try{loca
   /* ---------- microphone that stays open: hears when you start and stop talking ---------- */
   var vad={on:false,busy:true,ac:null,stream:null,src:null,node:null,pre:[],buf:[],rec:false,loud:0,loudN:0,lastLoud:0,t0:0,noise:0.008};
   var audioIds={};
-  var AUD_PROMPT='The user just spoke to you (audio attached, any language of the world). Reply in exactly this format and nothing else:\nHEARD: <exact transcript of what the user said, in the language and script they spoke>\nREPLY: <your answer>\nDo not guess. If you are not sure what was said (background noise, mumbling, a very short fragment, a different voice far away), answer exactly:\nHEARD: UNCLEAR\nREPLY: UNCLEAR\nIf the audio is only silence, leave both HEARD: and REPLY: empty. If it sounds like music, a video, TV or other background sound, or you are not clearly hearing one person speaking to you, answer UNCLEAR. Never invent words.';
+  var AUD_PROMPT='The user just spoke to you (audio attached, any language of the world). Reply in exactly this format and nothing else:\nHEARD: <exact transcript of what the user said, in the language and script they spoke>\nREPLY: <your answer>\nThe user mostly speaks Bangla (Bengali), sometimes English. Try your best to understand what was said, even if it is quiet, short, fast or a little unclear. Short commands are fine. Use the earlier conversation to help. Never invent words that were not spoken. Answer exactly:\nHEARD: UNCLEAR\nREPLY: UNCLEAR\nonly if there is no human speech you can make out at all (pure noise, music, a video or TV, or a far away voice that is not talking to you). If the audio is only silence, leave both HEARD: and REPLY: empty.';
   function bubbleState(){try{return !!(window.AndroidTTS&&AndroidTTS.bubbleOn&&AndroidTTS.bubbleOn())}catch(e){return false}}
   function liveOn(){try{return localStorage.getItem('ar_live')!=='0'}catch(e){return true}}
   function liveSR(){return liveOn()&&srNative()}
