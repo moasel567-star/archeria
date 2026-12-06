@@ -116,7 +116,7 @@ ul.tasks li.done::before{background:radial-gradient(circle,var(--cyan) 0 42%,tra
 </head><body><div class="app">
   <div class="hdr">
     <button class="sq nb" id="nbtn" aria-label="News"><i></i>LOG</button>
-    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v200</small></h1>
+    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v201</small></h1>
     <button class="sq" id="sq" aria-label="Settings">&#9881;</button>
   </div>
   <div class="row3">
@@ -169,6 +169,7 @@ ul.tasks li.done::before{background:radial-gradient(circle,var(--cyan) 0 42%,tra
 var APPPK={'YouTube':['www.youtube.com','com.google.android.youtube'],'TikTok':['www.tiktok.com','com.zhiliaoapp.musically'],'Facebook':['www.facebook.com','com.facebook.katana'],'WhatsApp':['wa.me','com.whatsapp'],'Messenger':['m.me','com.facebook.orca'],'Instagram':['www.instagram.com','com.instagram.android'],'Gmail':['mail.google.com','com.google.android.gm'],'Google':['www.google.com','com.google.android.googlequicksearchbox'],'Maps':['maps.google.com','com.google.android.apps.maps'],'Play Store':['play.google.com','com.android.vending'],'Twitter':['twitter.com','com.twitter.android'],'IMO':['imo.im','com.imo.android.imoim'],'Telegram':['t.me','org.telegram.messenger'],'ChatGPT':['chatgpt.com','com.openai.chatgpt']};
 function appHref(a){
   if(a.direct||!window.WEB||!APPPK[a.n])return a.u;
+  if(a.n==='WhatsApp'&&window.AndroidTTS&&AndroidTTS.hasAppSearch&&AndroidTTS.hasAppSearch())return 'archer://appname/WhatsApp';
   var p=APPPK[a.n];
   return 'intent://'+p[0]+'/#Intent;scheme=https;package='+p[1]+';S.browser_fallback_url='+encodeURIComponent(a.u)+';end';
 }
