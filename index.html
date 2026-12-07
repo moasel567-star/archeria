@@ -116,7 +116,7 @@ ul.tasks li.done::before{background:radial-gradient(circle,var(--cyan) 0 42%,tra
 </head><body><div class="app">
   <div class="hdr">
     <button class="sq nb" id="nbtn" aria-label="News"><i></i>LOG</button>
-    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v204</small></h1>
+    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v206</small></h1>
     <button class="sq" id="sq" aria-label="Settings">&#9881;</button>
   </div>
   <div class="row3">
@@ -747,6 +747,7 @@ if(!window.Android){
       if(/হোম স্ক্রিন|হোমস্ক্রিন|হোমে যাও|হোম এ যাও|হোমে চলো|go home|home screen/.test(s)){setTimeout(function(){goUrl('archer://home')},900);return{t:'হোম স্ক্রিনে যাচ্ছি...'}}
       if(/ফোনের সেটিং|ফোন সেটিং|সেটিংস খোলো|সেটিংস ওপেন|সেটিং খোলো|সেটিং ওপেন|open settings/.test(s)){setTimeout(function(){goUrl('archer://settings')},900);return{t:'ফোনের সেটিংস খুলছি...'}}
     }
+    if(/আবহাওয়া|ওয়েদার|\bweather\b|তাপমাত্রা|বৃষ্টি হবে|বৃষ্টি হ/.test(s)&&!/টাস্ক|task/.test(s))return{t:'আবহাওয়া দেখছি, একটু অপেক্ষা করুন...',wx:true};
     if(/খবর|সংবাদ|নিউজ|হেডলাইন|\bnews\b|headlines/.test(s)&&!((/কি খবর|কী খবর|কি খবর/.test(s))&&s.length<16)&&!/টাস্ক|task/.test(s))return{t:'ইন্টারনেট থেকে খবর খুঁজছি, একটু অপেক্ষা করুন...',news:true};
     var mc=musicCmd(q,s);if(mc)return mc;
     var ap=findApp(s);
@@ -773,6 +774,7 @@ if(!window.Android){
     if(liveSR())setTimeout(function(){if(talk)Android.listen()},350);
     if(!aiOn){$('stop').click()}
     var r=reply(q);
+    if(r&&r.wx){say('ai',r.t);weatherAsk(q);return}
     if(r&&r.news){say('ai',r.t);newsAsk(q);return}
     if(r){setTimeout(function(){say('ai',r.t,r.app);speak(r.t)},60);return}
     if(window.Android&&Android.hasKey()){
@@ -810,6 +812,7 @@ if(!window.Android){
       if((window.__autoBg||document.hidden)&&!/আর্চার|আরচার|আর্চারের|archer|arcer|বস\b|boss/i.test(heard)){dbg('ignored (no wake word): '+heard.slice(0,30));relisten(300);return}
       say('me',heard);
       var r=reply(heard);
+      if(r&&r.wx){say('ai',r.t);weatherAsk(heard);return}
       if(r&&r.news){say('ai',r.t);newsAsk(heard);return}
       if(r){say('ai',r.t,r.app);speak(r.t);return}
       if(rep==='__LOCAL__'){lastQ=heard;$('spk').innerHTML='&bull; THINKING &bull;';Android.ask(++nid,heard,sysPrompt(),JSON.stringify(hist.slice(-10)),'');return}
@@ -958,6 +961,65 @@ function open(html,after){$('box').style.cssText='';$('sheet').style.cssText='';
         window.__newsFeeds=feeds.length;return m.slice(0,8)}
       for(var n=0;n<all.length;n++)if(all[n]&&all[n].length)return all[n];return[]});
   }
+  /* WEATHER (v206): free Open-Meteo, shown in the same card place as the news, any city or country */
+  var WXBN={'ঢাকা':'Dhaka','চট্টগ্রাম':'Chittagong','চিটাগাং':'Chittagong','রাজশাহী':'Rajshahi','খুলনা':'Khulna','সিলেট':'Sylhet','বরিশাল':'Barisal','রংপুর':'Rangpur','ময়মনসিংহ':'Mymensingh','কুমিল্লা':'Cumilla','গাজীপুর':'Gazipur','নারায়ণগঞ্জ':'Narayanganj','কক্সবাজার':'Cox\'s Bazar','বগুড়া':'Bogra','যশোর':'Jessore','ফরিদপুর':'Faridpur','দিনাজপুর':'Dinajpur','নোয়াখালী':'Noakhali','টাঙ্গাইল':'Tangail','পাবনা':'Pabna','কুষ্টিয়া':'Kushtia','জামালপুর':'Jamalpur','ব্রাহ্মণবাড়িয়া':'Brahmanbaria','নরসিংদী':'Narsingdi','সাভার':'Savar','টঙ্গী':'Tongi','দিল্লি':'Delhi','কলকাতা':'Kolkata','মুম্বাই':'Mumbai','করাচি':'Karachi','লাহোর':'Lahore','লন্ডন':'London','নিউইয়র্ক':'New York','দুবাই':'Dubai','রিয়াদ':'Riyadh','মক্কা':'Mecca','মদিনা':'Medina','সিঙ্গাপুর':'Singapore','কুয়ালালামপুর':'Kuala Lumpur','টোকিও':'Tokyo','বেইজিং':'Beijing','ইংল্যান্ড':'England','আমেরিকা':'Washington','ভারত':'New Delhi','পাকিস্তান':'Islamabad','সৌদি':'Riyadh','কাতার':'Doha','কুয়েত':'Kuwait City','ওমান':'Muscat','মালয়েশিয়া':'Kuala Lumpur','জাপান':'Tokyo','চীন':'Beijing','কানাডা':'Ottawa','অস্ট্রেলিয়া':'Canberra'};
+  function wxName(c){c=+c;
+    if(c===0)return['পরিষ্কার আকাশ','☀️'];if(c===1)return['প্রায় পরিষ্কার আকাশ','🌤️'];if(c===2)return['আংশিক মেঘলা','⛅'];if(c===3)return['মেঘলা আকাশ','☁️'];
+    if(c===45||c===48)return['কুয়াশা','🌫️'];if(c>=51&&c<=57)return['গুঁড়ি গুঁড়ি বৃষ্টি','🌦️'];
+    if(c===61||c===66)return['হালকা বৃষ্টি','🌧️'];if(c===63||c===67)return['বৃষ্টি','🌧️'];if(c===65)return['ভারী বৃষ্টি','🌧️'];
+    if(c>=71&&c<=77||c===85||c===86)return['তুষারপাত','❄️'];if(c===80)return['হালকা ঝড়ো বৃষ্টি','🌦️'];if(c===81)return['ঝড়ো বৃষ্টি','🌧️'];if(c===82)return['প্রবল বৃষ্টি','⛈️'];
+    if(c>=95)return['বজ্রসহ বৃষ্টি','⛈️'];return['আবহাওয়া','🌡️']}
+  function wxGet(place){
+    var pl=String(place||'').trim()||'Dhaka',cand=[],seen={};
+    function add(x){x=String(x||'').trim();if(x&&!seen[x]){seen[x]=1;cand.push(x)}}
+    var base=pl.replace(/\s*(city|district|জেলা|জেলার|শহর|শহরের)\s*$/i,'').trim();
+    [base,base.replace(/(য়ের|ের|তে|য়|র)$/,''),base.replace(/(ে)$/,'')].forEach(function(x){if(WXBN[x])add(WXBN[x])});
+    add(base);add(pl);
+    function geo(n){return fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(n)+'&count=1&language=en&format=json').then(function(r){return r.json()}).then(function(j){return j&&j.results&&j.results[0]||null}).catch(function(){return null})}
+    var i=0;
+    function next(){if(i>=cand.length)return Promise.resolve(null);return geo(cand[i++]).then(function(g){return g||next()})}
+    return next().then(function(g){
+      if(!g)return null;
+      var u='https://api.open-meteo.com/v1/forecast?latitude='+g.latitude+'&longitude='+g.longitude+'&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=3';
+      return fetch(u).then(function(r){return r.json()}).then(function(w){if(!w||!w.current||!w.daily||!w.daily.time)return null;return{g:g,w:w}});
+    });
+  }
+  function wxText(d){
+    var c=d.w.current,y=d.w.daily,nm=wxName(c.weather_code)[0],pl=d.g.name+(d.g.country?', '+d.g.country:'');
+    var pop=y.precipitation_probability_max&&y.precipitation_probability_max[0],pop1=y.precipitation_probability_max&&y.precipitation_probability_max[1];
+    var t=pl+': এখন '+nm+', তাপমাত্রা '+Math.round(c.temperature_2m)+' ডিগ্রি (অনুভূত '+Math.round(c.apparent_temperature)+' ডিগ্রি), আর্দ্রতা '+Math.round(c.relative_humidity_2m)+'%, বাতাস ঘণ্টায় '+Math.round(c.wind_speed_10m)+' কিমি। আজ সর্বোচ্চ '+Math.round(y.temperature_2m_max[0])+', সর্বনিম্ন '+Math.round(y.temperature_2m_min[0])+' ডিগ্রি'+(pop!=null?', বৃষ্টির সম্ভাবনা '+pop+'%':'')+'।';
+    if(y.time.length>1)t+=' আগামীকাল '+wxName(y.weather_code[1])[0]+', '+Math.round(y.temperature_2m_min[1])+' থেকে '+Math.round(y.temperature_2m_max[1])+' ডিগ্রি'+(pop1!=null?', বৃষ্টির সম্ভাবনা '+pop1+'%':'')+'।';
+    var tip='';
+    if(pop!=null&&pop>=60)tip='বৃষ্টির সম্ভাবনা বেশি, বের হলে ছাতা সাথে রাখুন।';
+    else if(pop!=null&&pop>=30)tip='বৃষ্টি হতে পারে, ছাতা সঙ্গে রাখলে ভালো।';
+    else if(c.apparent_temperature>=38)tip='অনেক গরম, বেশি করে পানি খান আর রোদে কম বের হন।';
+    else if(c.apparent_temperature<=12)tip='ঠান্ডা আছে, গরম কাপড় পরে বের হবেন।';
+    return t+(tip?' '+tip:'');
+  }
+  function wxPanel(d){
+    var c=d.w.current,y=d.w.daily,w0=wxName(c.weather_code),pl=d.g.name+(d.g.admin1?', '+d.g.admin1:'')+(d.g.country?', '+d.g.country:''),dn=['রবি','সোম','মঙ্গল','বুধ','বৃহস্পতি','শুক্র','শনি'];
+    var h='<div style="color:#35f08a;font:800 9.5px var(--display);letter-spacing:.03em">WEATHER</div><div style="color:#fff;font:800 13px var(--display);margin-top:3px;overflow-wrap:anywhere">'+esc(pl)+'</div>'
+     +'<div style="display:flex;align-items:center;gap:12px;margin:12px 0 4px"><div style="font-size:46px;line-height:1">'+w0[1]+'</div><div><div style="color:#fff;font:800 34px var(--display);line-height:1">'+Math.round(c.temperature_2m)+'°C</div><div style="color:#c3d0c8;font-size:13px;margin-top:4px">'+esc(w0[0])+'</div></div></div>'
+     +'<div style="color:#fff;font-size:12px;line-height:1.5;margin:8px 0 12px">অনুভূত '+Math.round(c.apparent_temperature)+'°C &bull; আর্দ্রতা '+Math.round(c.relative_humidity_2m)+'% &bull; বাতাস '+Math.round(c.wind_speed_10m)+' কিমি/ঘণ্টা</div>';
+    for(var i=0;i<y.time.length&&i<3;i++){
+      var lb=i===0?'আজ':i===1?'আগামীকাল':dn[new Date(y.time[i]+'T00:00:00').getDay()],wn=wxName(y.weather_code[i]),pp=y.precipitation_probability_max?y.precipitation_probability_max[i]:null;
+      h+='<div style="background:rgba(140,165,155,.26);border-radius:9px;padding:8px 10px;margin-bottom:8px;display:flex;align-items:center;gap:10px"><div style="font-size:22px">'+wn[1]+'</div><div style="flex:1;min-width:0"><div style="color:#fff;font:800 12px var(--display)">'+esc(lb)+' &bull; '+esc(wn[0])+'</div><div style="color:#c3d0c8;font-size:11px;margin-top:3px">'+Math.round(y.temperature_2m_min[i])+'° - '+Math.round(y.temperature_2m_max[i])+'°C'+(pp!=null?' &bull; বৃষ্টির সম্ভাবনা '+pp+'%':'')+'</div></div></div>';
+    }
+    h+='<div style="color:#9fb0a7;font-size:9px;margin-top:4px">তথ্য: Open-Meteo</div>';
+    open(h,function(){
+      var bx=$('box'),sh=$('sheet');
+      sh.style.alignItems='flex-start';sh.style.paddingTop='150px';
+      bx.style.borderRadius='16px';bx.style.background='rgba(48,70,62,.9)';bx.style.padding='14px';bx.style.boxShadow='0 10px 30px rgba(0,0,0,.45)';bx.style.backdropFilter='blur(6px)';bx.style.webkitBackdropFilter='blur(6px)';bx.style.maxHeight='100%';bx.style.overflowY='auto';
+    });
+  }
+  function weatherAsk(q){
+    var pl=String(q||'').replace(/আজকের|আজকে|আগামীকাল|আবহাওয়া|আবহাওয়ার|ওয়েদার|weather|temperature|তাপমাত্রা|কেমন|বৃষ্টি|হবে|হবেনা|বলো|বলুন|দেখাও|দেখান|দাও|এখন|today|tomorrow|rain|will|there|what|how|is|the|in|of|\?/gi,' ').replace(/\s+/g,' ').trim();
+    wxGet(pl||'Dhaka').then(function(d){
+      var t;if(!d){t='এই জায়গার আবহাওয়া পাইনি। কাছের কোনো বড় শহরের নাম বলুন।';say('ai',t);speak(t);return}
+      try{wxPanel(d)}catch(e1){}
+      t=wxText(d);say('ai',t);speak(t);
+    }).catch(function(){var t='এখন আবহাওয়া আনতে পারলাম না, ইন্টারনেট দেখে আবার বলুন।';say('ai',t);speak(t)});
+  }
   function newsPanel(topic,full,srcs){
     try{if(srcs&&srcs.length)localStorage.setItem('ar_lastnews',JSON.stringify({t:topic,f:full||'',s:(srcs||[]).slice(0,8)}))}catch(e3){}
     try{var bs='background:none;border:0;color:#ffffff;width:30px;height:28px;font-size:18px;font-weight:700;line-height:1;cursor:pointer;padding:0';
@@ -1029,6 +1091,7 @@ function open(html,after){$('box').style.cssText='';$('sheet').style.cssText='';
     t+=' STORY RULE (overrides the persona, the short punchy sentences rule and every rule about short answers): when he asks for a story, a tale, a ghost story, a fairy tale or a গল্প, tell one COMPLETE story with a clear beginning, a middle with events and a proper ending, in simple Bangla, long enough to take two to four minutes to speak, at least 20 sentences. Never give just two or three lines, never stop after the opening, never ask him a question before the story is finished. Tell it from the first sentence to the very last without stopping, then stop.';
     t+=' ABOUT-ME RULE (overrides every rule about short answers): when anybody asks what you can do, what your work or features are, or how you can help, tell the COMPLETE list in simple warm Bangla, one by one: you talk in Bangla, Hindi and English and answer any question and explain things clearly; you tell stories; you tell today\'s news of Bangladesh and the world; you tell the time; you open apps like YouTube, Facebook, Messenger, WhatsApp, bKash, Pathao, Daraz, Camera and Settings; you call a person by name and send an SMS; you play videos on YouTube; you open the map and show the way; you search Google; you go to the home screen; you add things to his task list for today; you can look through the camera or the shared screen and tell what you see; you can change your voice style; and you can lock the phone, but only for the verified owner. Then be honest and gentle about what you cannot do yet: you can call and send an SMS like a normal SIM phone, but you cannot yet make a call or send a message inside WhatsApp, IMO or Facebook Messenger, you can only open those apps. Say it kindly, so that no person feels upset or let down, because every person is precious to him, and tell the person what you can do instead, for example call with the SIM, send an SMS, or open the app so he can do it himself. Never promise or pretend that you can do something that is not in the list.';
     t+=' EMERGENCY RULE (overrides every other rule, works for every person, not only the owner): if a person says he is in danger or in trouble, asks for help, says বাঁচাও, বিপদ, ডাকাত, আগুন, accident, or someone is badly hurt or very sick, speak slowly and calmly in Bangla, say you are with him, do not panic him, and ask ONE short question: "আমি ৯৯৯-এ কল করব?" Call call_contact with who "999" ONLY after he clearly says yes (হ্যাঁ, করো, ok). If he says no or stays silent, do not call. Then tell him to say his place and what happened. Be honest and gentle: you are not a doctor or the police, you can only help to dial; you need the internet to talk, so if you do not answer he should dial 999 himself from the phone dialer; you cannot tell the police where he is. If he says he wants to hurt or end his own life, or is in deep pain, do not panic and do not lecture: say softly that you are worried and glad he told you, ask if he is safe right now and if someone is near him, ask him to call or go to a person close to him, and offer to call 999. Never promise that everything will be fine and never make jokes in this situation.';
+    t+=' WEATHER RULE: for any question about weather, rain, temperature, heat, cold or an umbrella, call get_weather with the place in English letters (Dhaka if he did not say a place; do not ask him for the place) and never use get_news for weather. Any city, district or country in the world works. After the tool answers, say it in simple warm Bangla in a few short sentences and mention the one useful tip.';
     t+=' MAPS AND SEARCH RULE: when he says he wants to go somewhere, asks for the way, or says to open the map for a place, call open_maps right away with the place name as he said it and say one short sentence. When he asks you to search something on Google and show it, call search_google. Phone locking works only for the verified owner.';
     t+=' SILENCE RULE (overrides every other rule, including the persona, the greeting rule and any rule that says to ask him to repeat): NEVER speak first. After you have answered, wait silently. Speak only when you clearly heard him say a full sentence, a clear question or a clear request in Bangla, Hindi or English. If what you heard is noise, a TV or other voices, a single word, a half sentence, a sound that seems like another language, or you are not sure it was meant for you, say NOTHING at all: no answer, no "আবার বলো", no "বুঝতে পারিনি", no greeting, no question about his day, his mood or the news. Just stay quiet and keep listening.';
     return t}
@@ -1454,6 +1517,13 @@ function open(html,after){$('box').style.cssText='';$('sheet').style.cssText='';
         return 'The Google search for "'+sq+'" is opening now. Say ONE short sentence that you opened the search, and nothing more.'}
       if(name==='go_home'){setTimeout(function(){goUrl('archer://home')},700);return 'Going to the home screen now. Say one short sentence that you came to the home screen.'}
       if(name==='get_time')return 'Now: '+dayNow()+'. Use only this part of the day in your greeting, never another one.';
+      if(name==='get_weather'){var pw=String(args&&args.place||'').trim()||'Dhaka';
+        try{say('ai','🌤️ আবহাওয়া দেখছি: '+pw)}catch(e0){}
+        return wxGet(pw).then(function(d){
+          if(!d)return 'WEATHER NOT FOUND: say one short Bangla sentence that you could not find this place, and ask him to say the name of a big city nearby. Do NOT guess any weather.';
+          try{wxPanel(d)}catch(e1){}
+          return 'Weather found and shown on the screen. Tell him in simple warm Bangla (one language only) in 2 to 4 short sentences: how it is right now, whether it will rain today, and one useful tip. Use ONLY these facts, add nothing: '+wxText(d)
+        }).catch(function(){return 'WEATHER FAILED: say one short Bangla sentence that you could not get the weather now because of the internet, and ask him to try again. Do NOT guess.'})}
       if(name==='get_news'){var tp=String(args&&args.topic||'latest top news today').trim();
         try{say('ai','🔎 খবর খুঁজছি: '+tp)}catch(e0){}
         var kwA=args&&args.keywords;if(typeof kwA==='string')kwA=kwA.split(/[,،]/);if(!Array.isArray(kwA))kwA=[];
@@ -1544,7 +1614,8 @@ function open(html,after){$('box').style.cssText='';$('sheet').style.cssText='';
           {name:'lock_phone',description:'Lock the phone screen now. Call this when the user says lock the phone, lock the screen, or ফোন লক করো.',parameters:{type:'OBJECT',properties:{}}},
           {name:'go_home',description:'Go to the phone home screen. Call this when the user says go home, home screen, or asks to leave the current app and show the home screen.',parameters:{type:'OBJECT',properties:{}}},
           {name:'get_time',description:'Get the real current time, date and part of the day in Bangladesh. Call this before you greet the user with a time word (Good Morning, Good Afternoon, Good Evening) and whenever he asks the time or date.',parameters:{type:'OBJECT',properties:{}}},
-          {name:'get_news',description:'Find real information from the internet on ANY topic, any country, any event, any person or place, any year: news, what happened, wages, prices, weather, sports results, anything the user asks that can be found online. Call this every time the user asks for such information. It also shows the results on the screen.',parameters:{type:'OBJECT',properties:{topic:{type:'STRING',description:'The search topic in English, e.g. latest AI news today, Bangladesh garment worker wage latest news'},keywords:{type:'ARRAY',items:{type:'STRING'},description:'6 to 12 words that would appear in a headline that really matches the question, in BOTH Bangla script and English, with synonyms. Example for wage news: বেতন, মজুরি, শ্রমিক, গার্মেন্ট, পোশাক, wage, salary, garment. Headlines are mostly Bangla, so include Bangla words. Leave empty only for plain top news with no special topic.'}},required:['topic']}},
+          {name:'get_weather',description:'Get the real current weather and the 3-day forecast of any city, district or country: temperature, rain chance, clouds, heat or cold. Call this every time the user asks about weather, rain, temperature, heat, cold or whether to take an umbrella. It also shows the weather card on the screen.',parameters:{type:'OBJECT',properties:{place:{type:'STRING',description:'The place name in English letters, e.g. Dhaka, Rajshahi, Cumilla, Sylhet, Tokyo. If the user did not say a place, use Dhaka.'}},required:['place']}},
+          {name:'get_news',description:'Find real information from the internet on ANY topic, any country, any event, any person or place, any year: news, what happened, wages, prices, sports results, anything the user asks that can be found online. Call this every time the user asks for such information. It also shows the results on the screen.',parameters:{type:'OBJECT',properties:{topic:{type:'STRING',description:'The search topic in English, e.g. latest AI news today, Bangladesh garment worker wage latest news'},keywords:{type:'ARRAY',items:{type:'STRING'},description:'6 to 12 words that would appear in a headline that really matches the question, in BOTH Bangla script and English, with synonyms. Example for wage news: বেতন, মজুরি, শ্রমিক, গার্মেন্ট, পোশাক, wage, salary, garment. Headlines are mostly Bangla, so include Bangla words. Leave empty only for plain top news with no special topic.'}},required:['topic']}},
           {name:'add_task',description:'Write a plan, appointment or to-do of the user into the TODAY TASKS box on the home screen. Call this whenever the user says he will do something at a time or asks you to note or remember a plan or task (for example: I will go out at 5 in the afternoon). Do not call it for small talk.',parameters:{type:'OBJECT',properties:{text:{type:'STRING',description:'The task in short Bangla, with the time if he said one, e.g. বিকেল ৫টায় ঘুরতে যাব'}},required:['text']}}
         ]}].concat(glSearchOn()?[{googleSearch:{}}]:[]),
         inputAudioTranscription:{},outputAudioTranscription:{}
