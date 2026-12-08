@@ -116,7 +116,7 @@ ul.tasks li.done::before{background:radial-gradient(circle,var(--cyan) 0 42%,tra
 </head><body><div class="app">
   <div class="hdr">
     <button class="sq nb" id="nbtn" aria-label="News"><i></i>LOG</button>
-    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v212</small></h1>
+    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v213</small></h1>
     <button class="sq" id="sq" aria-label="Settings">&#9881;</button>
   </div>
   <div class="row3">
@@ -1020,6 +1020,37 @@ function open(html,after){$('box').style.cssText='';$('sheet').style.cssText='';
       t=wxText(d);say('ai',t);speak(t);
     }).catch(function(){var t='এখন আবহাওয়া আনতে পারলাম না, ইন্টারনেট দেখে আবার বলুন।';say('ai',t);speak(t)});
   }
+  /* v213: match a spoken Bangla name with a saved contact name written in English (or Bangla) by sound */
+  var BNS={'ক':'k','খ':'k','গ':'g','ঘ':'g','ঙ':'n','চ':'c','ছ':'c','জ':'j','ঝ':'j','ঞ':'n','ট':'t','ঠ':'t','ড':'d','ঢ':'d','ণ':'n','ত':'t','থ':'t','দ':'d','ধ':'d','ন':'n','প':'p','ফ':'f','ব':'b','ভ':'b','ম':'m','য':'j','র':'r','ল':'l','শ':'s','ষ':'s','স':'s','হ':'h','ড়':'r','ঢ়':'r','ৎ':'t','ং':'n','ঃ':'h'};
+  function nameSkel(x){
+    x=String(x||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').normalize('NFC');
+    x=x.replace(/ড়/g,'ড়').replace(/ঢ়/g,'ঢ়').replace(/য়/g,'');
+    x=x.replace(/sh/g,'S').replace(/ch/g,'C').replace(/ph/g,'f').replace(/([kgtdbjr])h/g,'$1').replace(/x/g,'ks');
+    var o='';
+    for(var i=0;i<x.length;i++){var ch=x[i];
+      if(BNS[ch]){o+=BNS[ch];continue}
+      if(ch==='S'){o+='s';continue}
+      if(ch==='C'){o+='c';continue}
+      if(ch==='c'||ch==='q'){o+='k';continue}
+      if(ch==='z'){o+='j';continue}
+      if(ch==='v'||ch==='w'){o+='b';continue}
+      if(/[bdfghjklmnprstk]/.test(ch))o+=ch;
+    }
+    return o.replace(/(.)\1+/g,'$1');
+  }
+  function waMatch(q,names){
+    var ql=String(q).toLowerCase().trim(),qs=nameSkel(q),t1=[],t2=[],t3=[];
+    names.forEach(function(n){
+      var nl=n.toLowerCase().trim();
+      if(nl===ql){t1.push(n);return}
+      if(nl.indexOf(ql)>-1&&ql.length>1){t2.push(n);return}
+      if(!qs)return;
+      var toks=n.split(/\s+/).filter(Boolean),ok=nameSkel(n)===qs;
+      if(!ok)toks.forEach(function(w){if(nameSkel(w)===qs)ok=true});
+      if(ok)t3.push(n);
+    });
+    return t1.length?t1:(t2.length?t2:t3);
+  }
   function newsPanel(topic,full,srcs){
     try{if(srcs&&srcs.length)localStorage.setItem('ar_lastnews',JSON.stringify({t:topic,f:full||'',s:(srcs||[]).slice(0,8)}))}catch(e3){}
     try{var bs='background:none;border:0;color:#ffffff;width:30px;height:28px;font-size:18px;font-weight:700;line-height:1;cursor:pointer;padding:0';
@@ -1550,7 +1581,21 @@ function open(html,after){$('box').style.cssText='';$('sheet').style.cssText='';
         if(!wq)return 'No name. Ask the user whom to call.';
         if(!(window.AndroidTTS&&AndroidTTS.hasWaCall&&AndroidTTS.hasWaCall()))return 'This needs the newest Archer app. Tell him kindly in one sentence that the app must be updated for WhatsApp calls.';
         if(!(args&&args.confirmed===true))return 'NOT CALLED YET. First ask him one short question in Bangla: "'+wq+'-কে WhatsApp-এ '+(wv?'ভিডিও ':'')+'কল করব?" and wait for a clear yes. Only after the yes, call whatsapp_call again with confirmed true.';
-        var wr='';try{wr=String(AndroidTTS.whatsappCall(wq,wv)||'')}catch(e){wr='FAIL'}
+        var wname=wq;
+        try{if(AndroidTTS.whatsappNames){
+          var wl=String(AndroidTTS.whatsappNames()||'');
+          if(wl==='NOPERM')return 'Contacts permission is not allowed. Tell him kindly to allow Contacts for Archer AI in the phone settings.';
+          var wns=wl?wl.split('\n').filter(Boolean):[];
+          if(wns.length){
+            var wm=waMatch(wq,wns);
+            if(wm.length===1)wname=wm[0];
+            else if(wm.length>1)return 'Several contacts match: '+wm.slice(0,5).join('; ')+'. Ask him in one short sentence which one he means, then call whatsapp_call again with that full name and confirmed true.';
+            else wname='';
+          }
+        }}catch(e){}
+        var wr='';
+        if(wname==='')wr='NONE';
+        else try{wr=String(AndroidTTS.whatsappCall(wname,wv)||'')}catch(e){wr='FAIL'}
         if(wr.indexOf('OK|')===0)return 'WhatsApp call to '+wr.slice(3)+' is starting. Say one short warm Bangla sentence, nothing more.';
         if(wr==='NOPERM')return 'Contacts permission is not allowed. Tell him kindly to allow Contacts for Archer AI in the phone settings.';
         if(wr==='NONE'){var fc2='';try{fc2=String(AndroidTTS.findContact(wq)||'')}catch(e){}
