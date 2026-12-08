@@ -116,7 +116,7 @@ ul.tasks li.done::before{background:radial-gradient(circle,var(--cyan) 0 42%,tra
 </head><body><div class="app">
   <div class="hdr">
     <button class="sq nb" id="nbtn" aria-label="News"><i></i>LOG</button>
-    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v216</small></h1>
+    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v217</small></h1>
     <button class="sq" id="sq" aria-label="Settings">&#9881;</button>
   </div>
   <div class="row3">
@@ -446,13 +446,14 @@ if(!window.Android){
     var best=null;for(var nm in contacts){if(s.indexOf(nm)>-1&&(!best||nm.length>best.length))best=nm}return best;
   }
   /* v214: WhatsApp call by name in the normal (non-LIVE) chat and mic path, always asks first */
-  function waN(x){return String(x||'').replace(/\u09df/g,'\u09af\u09bc').replace(/[\u200c\u200d]/g,'')}
+  function waN(x){return String(x||'').replace(/\u09df/g,'\u09af\u09bc').replace(/\u09c7\u09be/g,'\u09cb').replace(/\u09c7\u09d7/g,'\u09cc').replace(/[\u200c\u200d]/g,'')}
   function waName(q){
     var x=waN(q);
     var vid=/ভিডিও|video/i.test(x);
-    x=x.replace(/(?:whatsapp|হোয়াটসঅ্যাপ|হোয়াটস\s*অ্যাপ|ওয়াটসঅ্যাপ|হোয়াটসএপ)(?:\s*এর\s*মধ্যে|র\s*মধ্যে|ের\s*মধ্যে|ে|-এ|\s*এ)?/ig,' ');
-    x=x.replace(/ভিডিও|video/ig,' ').replace(/(?:ফোন|কল|call)\s*(?:করো|কর|দাও|দিন|দিয়ে\s*দাও|লাগাও|লাগান|করুন|দেন)?/ig,' ');
-    x=x.replace(/ঢুকে|আমার|আমাকে|একটু|প্লিজ|please|এবার|তুমি|একটা|এখন|সেভ|করা|করে|আছে|নাম|এ$/g,' ');
+    var B='(?<![\\u0980-\\u09FF])',E='(?![\\u0980-\\u09FF])';
+    x=x.replace(/(?:whatsapp|হোয়াটস\s*অ্যাপ|হোয়াটস\s*এপ|ওয়াটস\s*অ্যাপ|হোয়াটসঅ্যাপ|ওয়াটসঅ্যাপ|হোয়াটসএপ)(?:\s*এর\s*মধ্যে|র\s*মধ্যে|ের\s*মধ্যে|ে|-এ|\s*এ)?/ig,' ');
+    x=x.replace(/ভিডিও|video/ig,' ').replace(/(?:ফোন|কল|call)(?:ে)?/ig,' ');
+    x=x.replace(new RegExp(B+'(?:করে|করো|করুন|কর|দাও|দেও|দিন|দেন|দিয়ে|লাগাও|লাগান|লাগিয়ে|ঢুকে|আমার|আমাকে|একটু|প্লিজ|please|এবার|তুমি|একটা|এখন|সেভ|করা|আছে|নাম|না|ে|এ|এর|কে)'+E,'g'),' ');
     x=x.replace(/\s+/g,' ').trim().replace(/(?:কে|ke)[।.]?$/i,'').trim();
     return{name:x,video:vid};
   }
@@ -477,14 +478,16 @@ if(!window.Android){
     return{t:'কল শুরু করা গেল না, আবার চেষ্টা করুন।'};
   }
   function waPending(q){
+    q=waN(q);
     var p=window.__waPend;
     if(!p)return null;
-    if(Date.now()-p.at>60000){window.__waPend=null;return null}
+    if(Date.now()-p.at>300000){window.__waPend=null;return null}
     if(/^\s*(?:হ্যাঁ|হ্যা|হাঁ|হা|জি|করো|কর|কর দাও|ঠিক আছে|ok|okay|yes|yeah)\b/i.test(q)||/^\s*(?:হ্যাঁ|হ্যা|হাঁ|জি|করো|কর)/.test(q)){window.__waPend=null;return waDo(p.name,p.video)}
     if(/^\s*(?:না|নাহ|থাক|বাদ|cancel|no|stop)/i.test(q)){window.__waPend=null;return{t:'ঠিক আছে, কল করলাম না।'}}
     window.__waPend=null;return null;
   }
   function phoneCmd(q,s){
+    q=waN(q);s=waN(s);
     var cm=q.match(/(?:contact|কন্টাক্ট|কনটাক্ট|নম্বর সেভ|নাম্বার সেভ)\s*[:\-]?\s*(.+?)\s+([+০-৯0-9][০-৯0-9\s\-]{6,})\s*$/i);
     if(cm){var g=guard();if(g)return g;var nm=cm[1].trim().toLowerCase();contacts[nm]=cleanNum(cm[2]);save('ar_contacts',contacts);return{t:cm[1].trim()+'-এর নম্বর সেভ হলো।'}}
     var isCall=/ফোন কর|ফোন দাও|ফোন দিন|কল কর|কল দাও|কল দিন|ডায়াল|\bcall\b|\bdial\b|\bring\b/.test(s);
