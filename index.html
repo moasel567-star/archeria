@@ -116,7 +116,7 @@ ul.tasks li.done::before{background:radial-gradient(circle,var(--cyan) 0 42%,tra
 </head><body><div class="app">
   <div class="hdr">
     <button class="sq nb" id="nbtn" aria-label="News"><i></i>LOG</button>
-    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v213</small></h1>
+    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v214</small></h1>
     <button class="sq" id="sq" aria-label="Settings">&#9881;</button>
   </div>
   <div class="row3">
@@ -445,12 +445,54 @@ if(!window.Android){
   function findContact(s){
     var best=null;for(var nm in contacts){if(s.indexOf(nm)>-1&&(!best||nm.length>best.length))best=nm}return best;
   }
+  /* v214: WhatsApp call by name in the normal (non-LIVE) chat and mic path, always asks first */
+  function waName(q){
+    var x=String(q||'');
+    var vid=/ভিডিও|video/i.test(x);
+    x=x.replace(/(?:whatsapp|হোয়াটসঅ্যাপ|হোয়াটস\s*অ্যাপ|ওয়াটসঅ্যাপ|হোয়াটসএপ)(?:\s*এর\s*মধ্যে|র\s*মধ্যে|ের\s*মধ্যে|ে|-এ|\s*এ)?/ig,' ');
+    x=x.replace(/ভিডিও|video/ig,' ').replace(/(?:ফোন|কল|call)\s*(?:করো|কর|দাও|দিন|দিয়ে\s*দাও|লাগাও|লাগান|করুন|দেন)?/ig,' ');
+    x=x.replace(/ঢুকে|আমার|আমাকে|একটু|প্লিজ|please|এবার|তুমি|একটা|এখন|সেভ|করা|করে|আছে|নাম|এ$/g,' ');
+    x=x.replace(/\s+/g,' ').trim().replace(/(?:কে|ke)[।.]?$/i,'').trim();
+    return{name:x,video:vid};
+  }
+  function waDo(nm,vd){
+    if(!(window.AndroidTTS&&AndroidTTS.hasWaCall&&AndroidTTS.hasWaCall()))return{t:'WhatsApp কলের জন্য অ্যাপ আপডেট করতে হবে।'};
+    var wl='';try{wl=String(AndroidTTS.whatsappNames?AndroidTTS.whatsappNames():'')}catch(e){}
+    if(wl==='NOPERM')return{t:'Contacts-এর অনুমতি দিন: ফোনের সেটিংসে Archer AI → Permissions → Contacts।'};
+    var names=wl?wl.split('\n').filter(Boolean):[],pick=nm;
+    if(names.length){
+      var m=waMatch(nm,names);
+      if(m.length===1)pick=m[0];
+      else if(m.length>1)return{t:'কোন '+nm+'? '+m.slice(0,5).join(', ')+'। পুরো নামটা বলুন।'};
+      else return{t:nm+' নামে WhatsApp-এ কাউকে পেলাম না। নামটা Contacts-এ সেভ আছে কিনা আর তার WhatsApp আছে কিনা দেখুন।'};
+    }
+    var r='';try{r=String(AndroidTTS.whatsappCall(pick,!!vd)||'')}catch(e){r='FAIL'}
+    if(r.indexOf('OK|')===0)return{t:r.slice(3)+'-কে WhatsApp-এ কল শুরু হচ্ছে।'};
+    if(r==='NONE')return{t:nm+' নামে WhatsApp-এ কাউকে পেলাম না।'};
+    if(r==='NOWA')return{t:'WhatsApp খোলা গেল না। অ্যাপটা ইনস্টল আছে কিনা দেখুন।'};
+    if(r==='NOPERM')return{t:'Contacts-এর অনুমতি দিন।'};
+    return{t:'কল শুরু করা গেল না, আবার চেষ্টা করুন।'};
+  }
+  function waPending(q){
+    var p=window.__waPend;
+    if(!p)return null;
+    if(Date.now()-p.at>60000){window.__waPend=null;return null}
+    if(/^\s*(?:হ্যাঁ|হ্যা|হাঁ|হা|জি|করো|কর|কর দাও|ঠিক আছে|ok|okay|yes|yeah)\b/i.test(q)||/^\s*(?:হ্যাঁ|হ্যা|হাঁ|জি|করো|কর)/.test(q)){window.__waPend=null;return waDo(p.name,p.video)}
+    if(/^\s*(?:না|নাহ|থাক|বাদ|cancel|no|stop)/i.test(q)){window.__waPend=null;return{t:'ঠিক আছে, কল করলাম না।'}}
+    window.__waPend=null;return null;
+  }
   function phoneCmd(q,s){
     var cm=q.match(/(?:contact|কন্টাক্ট|কনটাক্ট|নম্বর সেভ|নাম্বার সেভ)\s*[:\-]?\s*(.+?)\s+([+০-৯0-9][০-৯0-9\s\-]{6,})\s*$/i);
     if(cm){var g=guard();if(g)return g;var nm=cm[1].trim().toLowerCase();contacts[nm]=cleanNum(cm[2]);save('ar_contacts',contacts);return{t:cm[1].trim()+'-এর নম্বর সেভ হলো।'}}
     var isCall=/ফোন কর|ফোন দাও|ফোন দিন|কল কর|কল দাও|কল দিন|ডায়াল|\bcall\b|\bdial\b|\bring\b/.test(s);
     var isSms=/মেসেজ|এসএমএস|\bsms\b|\bmessage\b|\btext\b|লিখে পাঠা/.test(s);
     if(!isCall&&!isSms)return null;
+    if(isCall&&!isSms&&/whatsapp|হোয়াটস\s*অ্যাপ|ওয়াটসঅ্যাপ|হোয়াটসএপ/.test(s)){
+      var wx2=waName(q);
+      if(!wx2.name||wx2.name.length<2||wx2.name.length>26){window.__waAsk=Date.now();return{t:'কাকে WhatsApp-এ কল করব? শুধু নামটা বলুন।'}}
+      window.__waPend={name:wx2.name,video:wx2.video,at:Date.now()};
+      return{t:wx2.name+'-কে WhatsApp-এ '+(wx2.video?'ভিডিও ':'')+'কল করব? "হ্যাঁ" বলুন, না চাইলে "না" বলুন।'};
+    }
     var g2=guard();if(g2)return g2;
     var nm2=findContact(s),num=null,label=nm2;
     var dm=bn2en(q).match(/(\+?\d[\d\s\-]{7,}\d)/);
@@ -729,6 +771,8 @@ if(!window.Android){
   function reply(q){
     var s=q.toLowerCase();
     var oc=ownerCmd(q);if(oc)return oc;
+    var wpd=waPending(q);if(wpd)return wpd;
+    if(window.__waAsk&&Date.now()-window.__waAsk<45000&&String(q).trim().length<30&&!/ফোন|কল|করো/.test(q)){window.__waAsk=0;var wn3=waName(q).name||String(q).trim();window.__waPend={name:wn3,video:false,at:Date.now()};return{t:wn3+'-কে WhatsApp-এ কল করব? "হ্যাঁ" বলুন, না চাইলে "না" বলুন।'}}
     if(/কণ্ঠ বদল|গলা বদল|voice change/i.test(q)){var gi=0;try{gi=(GV_ALL.indexOf(localStorage.getItem('ar_gv')||'Aoede')+1)%GV_ALL.length;localStorage.setItem('ar_gv',GV_ALL[gi]);localStorage.removeItem('ar_glm2')}catch(e){}return{t:'LIVE কণ্ঠ এখন: '+GV_ALL[gi]+'। LIVE বন্ধ করে আবার চালু করে শুনুন। পছন্দ না হলে আবার লিখুন: কণ্ঠ বদল'}}
     if(/সার্চ চালু|search on/i.test(q)){try{localStorage.setItem('ar_search','1')}catch(e){}return{t:'LIVE-এ Google সার্চ চালু হলো। কোটা শেষ হলে আবার নিজে বন্ধ হবে। LIVE আবার চালু করুন।'}}
     if(/সার্চ বন্ধ|search off/i.test(q)){try{localStorage.removeItem('ar_search')}catch(e){}return{t:'LIVE-এ Google সার্চ বন্ধ হলো। LIVE আবার চালু করুন।'}}
