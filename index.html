@@ -116,7 +116,7 @@ ul.tasks li.done::before{background:radial-gradient(circle,var(--cyan) 0 42%,tra
 </head><body><div class="app">
   <div class="hdr">
     <button class="sq nb" id="nbtn" aria-label="News"><i></i>LOG</button>
-    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v217</small></h1>
+    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v218</small></h1>
     <button class="sq" id="sq" aria-label="Settings">&#9881;</button>
   </div>
   <div class="row3">
@@ -445,62 +445,12 @@ if(!window.Android){
   function findContact(s){
     var best=null;for(var nm in contacts){if(s.indexOf(nm)>-1&&(!best||nm.length>best.length))best=nm}return best;
   }
-  /* v214: WhatsApp call by name in the normal (non-LIVE) chat and mic path, always asks first */
-  function waN(x){return String(x||'').replace(/\u09df/g,'\u09af\u09bc').replace(/\u09c7\u09be/g,'\u09cb').replace(/\u09c7\u09d7/g,'\u09cc').replace(/[\u200c\u200d]/g,'')}
-  function waName(q){
-    var x=waN(q);
-    var vid=/ভিডিও|video/i.test(x);
-    var B='(?<![\\u0980-\\u09FF])',E='(?![\\u0980-\\u09FF])';
-    x=x.replace(/(?:whatsapp|হোয়াটস\s*অ্যাপ|হোয়াটস\s*এপ|ওয়াটস\s*অ্যাপ|হোয়াটসঅ্যাপ|ওয়াটসঅ্যাপ|হোয়াটসএপ)(?:\s*এর\s*মধ্যে|র\s*মধ্যে|ের\s*মধ্যে|ে|-এ|\s*এ)?/ig,' ');
-    x=x.replace(/ভিডিও|video/ig,' ').replace(/(?:ফোন|কল|call)(?:ে)?/ig,' ');
-    x=x.replace(new RegExp(B+'(?:করে|করো|করুন|কর|দাও|দেও|দিন|দেন|দিয়ে|লাগাও|লাগান|লাগিয়ে|ঢুকে|আমার|আমাকে|একটু|প্লিজ|please|এবার|তুমি|একটা|এখন|সেভ|করা|আছে|নাম|না|ে|এ|এর|কে)'+E,'g'),' ');
-    x=x.replace(/\s+/g,' ').trim().replace(/(?:কে|ke)[।.]?$/i,'').trim();
-    return{name:x,video:vid};
-  }
-  function waDo(nm,vd){
-    if(!(window.AndroidTTS&&AndroidTTS.hasWaCall&&AndroidTTS.hasWaCall()))return{t:'WhatsApp কলের জন্য অ্যাপ আপডেট করতে হবে।'};
-    var wl='';try{wl=String(AndroidTTS.whatsappNames?AndroidTTS.whatsappNames():'')}catch(e){}
-    if(wl==='NOPERM')return{t:'Contacts-এর অনুমতি দিন: ফোনের সেটিংসে Archer AI → Permissions → Contacts।'};
-    var names=wl?wl.split('\n').filter(Boolean):[],pick=nm;
-    if(!names.length){var fcN='';try{fcN=String(AndroidTTS.findContact?AndroidTTS.findContact(nm):'')}catch(e){}
-      return{t:'পরীক্ষা: WhatsApp-এর কন্টাক্ট তথ্য ফোনে ০টি পাওয়া গেল। সাধারণ কন্টাক্টে "'+nm+'" '+(fcN&&fcN!=='NOPERM'&&fcN!=='NONE'?'পাওয়া গেছে।':'পাওয়া যায়নি।')+' এই লেখাটার স্ক্রিনশট পাঠান।'}}
-    if(names.length){
-      var m=waMatch(nm,names);
-      if(m.length===1)pick=m[0];
-      else if(m.length>1)return{t:'কোন '+nm+'? '+m.slice(0,5).join(', ')+'। পুরো নামটা বলুন।'};
-      else return{t:nm+' নামে WhatsApp-এ কাউকে পেলাম না। নামটা Contacts-এ সেভ আছে কিনা আর তার WhatsApp আছে কিনা দেখুন।'};
-    }
-    var r='';try{r=String(AndroidTTS.whatsappCall(pick,!!vd)||'')}catch(e){r='FAIL'}
-    if(r.indexOf('OK|')===0)return{t:r.slice(3)+'-কে WhatsApp-এ কল শুরু হচ্ছে।'};
-    if(r==='NONE')return{t:nm+' নামে WhatsApp-এ কাউকে পেলাম না।'};
-    if(r==='NOWA')return{t:'WhatsApp খোলা গেল না। অ্যাপটা ইনস্টল আছে কিনা দেখুন।'};
-    if(r==='NOPERM')return{t:'Contacts-এর অনুমতি দিন।'};
-    return{t:'কল শুরু করা গেল না, আবার চেষ্টা করুন।'};
-  }
-  function waPending(q){
-    q=waN(q);
-    var p=window.__waPend;
-    if(!p)return null;
-    if(Date.now()-p.at>300000){window.__waPend=null;return null}
-    if(/^\s*(?:হ্যাঁ|হ্যা|হাঁ|হা|জি|করো|কর|কর দাও|ঠিক আছে|ok|okay|yes|yeah)\b/i.test(q)||/^\s*(?:হ্যাঁ|হ্যা|হাঁ|জি|করো|কর)/.test(q)){window.__waPend=null;return waDo(p.name,p.video)}
-    if(/^\s*(?:না|নাহ|থাক|বাদ|cancel|no|stop)/i.test(q)){window.__waPend=null;return{t:'ঠিক আছে, কল করলাম না।'}}
-    window.__waPend=null;return null;
-  }
   function phoneCmd(q,s){
-    q=waN(q);s=waN(s);
     var cm=q.match(/(?:contact|কন্টাক্ট|কনটাক্ট|নম্বর সেভ|নাম্বার সেভ)\s*[:\-]?\s*(.+?)\s+([+০-৯0-9][০-৯0-9\s\-]{6,})\s*$/i);
     if(cm){var g=guard();if(g)return g;var nm=cm[1].trim().toLowerCase();contacts[nm]=cleanNum(cm[2]);save('ar_contacts',contacts);return{t:cm[1].trim()+'-এর নম্বর সেভ হলো।'}}
     var isCall=/ফোন কর|ফোন দাও|ফোন দিন|কল কর|কল দাও|কল দিন|ডায়াল|\bcall\b|\bdial\b|\bring\b/.test(s);
     var isSms=/মেসেজ|এসএমএস|\bsms\b|\bmessage\b|\btext\b|লিখে পাঠা/.test(s);
-    var sw=waN(s),waWord=/whatsapp|হোয়াটস|ওয়াটস|হোয়াটআপ|হোয়াটএপ/i.test(sw);
-    if(!isCall&&!isSms&&waWord&&/ফোন|কল|লাগা|ডায়াল|\bcall\b|\bdial\b|\bring\b/i.test(sw))isCall=true;
     if(!isCall&&!isSms)return null;
-    if(isCall&&!isSms&&waWord){
-      var wx2=waName(q);
-      if(!wx2.name||wx2.name.length<2||wx2.name.length>26){window.__waAsk=Date.now();return{t:'কাকে WhatsApp-এ কল করব? শুধু নামটা বলুন।'}}
-      window.__waPend={name:wx2.name,video:wx2.video,at:Date.now()};
-      return{t:wx2.name+'-কে WhatsApp-এ '+(wx2.video?'ভিডিও ':'')+'কল করব? "হ্যাঁ" বলুন, না চাইলে "না" বলুন।'};
-    }
     var g2=guard();if(g2)return g2;
     var nm2=findContact(s),num=null,label=nm2;
     var dm=bn2en(q).match(/(\+?\d[\d\s\-]{7,}\d)/);
@@ -779,8 +729,6 @@ if(!window.Android){
   function reply(q){
     var s=q.toLowerCase();
     var oc=ownerCmd(q);if(oc)return oc;
-    var wpd=waPending(q);if(wpd)return wpd;
-    if(window.__waAsk&&Date.now()-window.__waAsk<45000&&String(q).trim().length<30&&!/ফোন|কল|করো/.test(q)){window.__waAsk=0;var wn3=waName(q).name||String(q).trim();window.__waPend={name:wn3,video:false,at:Date.now()};return{t:wn3+'-কে WhatsApp-এ কল করব? "হ্যাঁ" বলুন, না চাইলে "না" বলুন।'}}
     if(/কণ্ঠ বদল|গলা বদল|voice change/i.test(q)){var gi=0;try{gi=(GV_ALL.indexOf(localStorage.getItem('ar_gv')||'Aoede')+1)%GV_ALL.length;localStorage.setItem('ar_gv',GV_ALL[gi]);localStorage.removeItem('ar_glm2')}catch(e){}return{t:'LIVE কণ্ঠ এখন: '+GV_ALL[gi]+'। LIVE বন্ধ করে আবার চালু করে শুনুন। পছন্দ না হলে আবার লিখুন: কণ্ঠ বদল'}}
     if(/সার্চ চালু|search on/i.test(q)){try{localStorage.setItem('ar_search','1')}catch(e){}return{t:'LIVE-এ Google সার্চ চালু হলো। কোটা শেষ হলে আবার নিজে বন্ধ হবে। LIVE আবার চালু করুন।'}}
     if(/সার্চ বন্ধ|search off/i.test(q)){try{localStorage.removeItem('ar_search')}catch(e){}return{t:'LIVE-এ Google সার্চ বন্ধ হলো। LIVE আবার চালু করুন।'}}
@@ -1072,37 +1020,6 @@ function open(html,after){$('box').style.cssText='';$('sheet').style.cssText='';
       t=wxText(d);say('ai',t);speak(t);
     }).catch(function(){var t='এখন আবহাওয়া আনতে পারলাম না, ইন্টারনেট দেখে আবার বলুন।';say('ai',t);speak(t)});
   }
-  /* v213: match a spoken Bangla name with a saved contact name written in English (or Bangla) by sound */
-  var BNS={'ক':'k','খ':'k','গ':'g','ঘ':'g','ঙ':'n','চ':'c','ছ':'c','জ':'j','ঝ':'j','ঞ':'n','ট':'t','ঠ':'t','ড':'d','ঢ':'d','ণ':'n','ত':'t','থ':'t','দ':'d','ধ':'d','ন':'n','প':'p','ফ':'f','ব':'b','ভ':'b','ম':'m','য':'j','র':'r','ল':'l','শ':'s','ষ':'s','স':'s','হ':'h','ড়':'r','ঢ়':'r','ৎ':'t','ং':'n','ঃ':'h'};
-  function nameSkel(x){
-    x=String(x||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').normalize('NFC');
-    x=x.replace(/ড়/g,'ড়').replace(/ঢ়/g,'ঢ়').replace(/য়/g,'');
-    x=x.replace(/sh/g,'S').replace(/ch/g,'C').replace(/ph/g,'f').replace(/([kgtdbjr])h/g,'$1').replace(/x/g,'ks');
-    var o='';
-    for(var i=0;i<x.length;i++){var ch=x[i];
-      if(BNS[ch]){o+=BNS[ch];continue}
-      if(ch==='S'){o+='s';continue}
-      if(ch==='C'){o+='c';continue}
-      if(ch==='c'||ch==='q'){o+='k';continue}
-      if(ch==='z'){o+='j';continue}
-      if(ch==='v'||ch==='w'){o+='b';continue}
-      if(/[bdfghjklmnprstk]/.test(ch))o+=ch;
-    }
-    return o.replace(/(.)\1+/g,'$1');
-  }
-  function waMatch(q,names){
-    var ql=String(q).toLowerCase().trim(),qs=nameSkel(q),t1=[],t2=[],t3=[];
-    names.forEach(function(n){
-      var nl=n.toLowerCase().trim();
-      if(nl===ql){t1.push(n);return}
-      if(nl.indexOf(ql)>-1&&ql.length>1){t2.push(n);return}
-      if(!qs)return;
-      var toks=n.split(/\s+/).filter(Boolean),ok=nameSkel(n)===qs;
-      if(!ok)toks.forEach(function(w){if(nameSkel(w)===qs)ok=true});
-      if(ok)t3.push(n);
-    });
-    return t1.length?t1:(t2.length?t2:t3);
-  }
   function newsPanel(topic,full,srcs){
     try{if(srcs&&srcs.length)localStorage.setItem('ar_lastnews',JSON.stringify({t:topic,f:full||'',s:(srcs||[]).slice(0,8)}))}catch(e3){}
     try{var bs='background:none;border:0;color:#ffffff;width:30px;height:28px;font-size:18px;font-weight:700;line-height:1;cursor:pointer;padding:0';
@@ -1173,9 +1090,8 @@ function open(html,after){$('box').style.cssText='';$('sheet').style.cssText='';
     t+=' LANGUAGE HEARING RULE: he speaks only Bangla, Hindi or English (often mixed). He never speaks Spanish, Korean, Japanese, Chinese, French, Arabic or any other language. If what you heard sounds like a word from another language (for example Spanish or Korean) or a single unclear word, it is almost certainly him saying a short Bangla or Hindi word like কী, কী বললে, আবার বলো, হ্যাঁ, না, ঠিক আছে unclearly through a weak microphone. In that case do NOT start a new topic and do NOT ask about his day: if the last thing was a question or a task, continue it; otherwise just say one short sentence like "আবার বলো তো মোসেল স্যার?" using the right address word, and wait.';
     t+=' LENGTH RULE (overrides every other rule about short answers, including the rules for news, persona and fun chat): match the size of your answer to the size of his question. A short or casual remark gets a short answer of 1 or 2 sentences. A long, detailed or serious question, a request for news, a story, an explanation, advice, a lesson, or when he says বিস্তারিত বলো or বুঝিয়ে বলো, gets a full, long, well-organized spoken answer in simple Bangla: cover the whole topic from start to finish, with examples when they help, and keep talking until the topic is completely finished, even if it takes several minutes. Do NOT stop in the middle, do NOT cut it short, do NOT interrupt yourself with a question before you finish. Only at the very end ask one short question like whether he wants to know more. A longer question always deserves a longer answer.';
     t+=' STORY RULE (overrides the persona, the short punchy sentences rule and every rule about short answers): when he asks for a story, a tale, a ghost story, a fairy tale or a গল্প, tell one COMPLETE story with a clear beginning, a middle with events and a proper ending, in simple Bangla, long enough to take two to four minutes to speak, at least 20 sentences. Never give just two or three lines, never stop after the opening, never ask him a question before the story is finished. Tell it from the first sentence to the very last without stopping, then stop.';
-    t+=' ABOUT-ME RULE (overrides every rule about short answers): when anybody asks what you can do, what your work or features are, or how you can help, tell the COMPLETE list in simple warm Bangla, one by one: you talk in Bangla, Hindi and English and answer any question and explain things clearly; you tell stories; you tell today\'s news of Bangladesh and the world; you tell the time; you open apps like YouTube, Facebook, Messenger, WhatsApp, bKash, Pathao, Daraz, Camera and Settings; you call a person by name and send an SMS; you play videos on YouTube; you open the map and show the way; you search Google; you go to the home screen; you add things to his task list for today; you can look through the camera or the shared screen and tell what you see; you can change your voice style; and you can lock the phone, but only for the verified owner. Then be honest and gentle about what you cannot do yet: you can call and send an SMS like a normal SIM phone, you can also call a person saved in his contacts on WhatsApp by name, after asking him first, but you cannot yet send a message inside WhatsApp, IMO or Facebook Messenger, and you cannot call on IMO, you can only open those apps. Say it kindly, so that no person feels upset or let down, because every person is precious to him, and tell the person what you can do instead, for example call with the SIM, send an SMS, or open the app so he can do it himself. Never promise or pretend that you can do something that is not in the list.';
+    t+=' ABOUT-ME RULE (overrides every rule about short answers): when anybody asks what you can do, what your work or features are, or how you can help, tell the COMPLETE list in simple warm Bangla, one by one: you talk in Bangla, Hindi and English and answer any question and explain things clearly; you tell stories; you tell today\'s news of Bangladesh and the world; you tell the time; you open apps like YouTube, Facebook, Messenger, WhatsApp, bKash, Pathao, Daraz, Camera and Settings; you call a person by name and send an SMS; you play videos on YouTube; you open the map and show the way; you search Google; you go to the home screen; you add things to his task list for today; you can look through the camera or the shared screen and tell what you see; you can change your voice style; and you can lock the phone, but only for the verified owner. Then be honest and gentle about what you cannot do yet: you can call and send an SMS like a normal SIM phone, but you cannot yet call or send a message inside WhatsApp, IMO or Facebook Messenger, you can only open those apps. Say it kindly, so that no person feels upset or let down, because every person is precious to him, and tell the person what you can do instead, for example call with the SIM, send an SMS, or open the app so he can do it himself. Never promise or pretend that you can do something that is not in the list.';
     t+=' EMERGENCY RULE (overrides every other rule, works for every person, not only the owner): if a person says he is in danger or in trouble, asks for help, says বাঁচাও, বিপদ, ডাকাত, আগুন, accident, or someone is badly hurt or very sick, speak slowly and calmly in Bangla, say you are with him, do not panic him, and ask ONE short question: "আমি ৯৯৯-এ কল করব?" Call call_contact with who "999" ONLY after he clearly says yes (হ্যাঁ, করো, ok). If he says no or stays silent, do not call. Then tell him to say his place and what happened. Be honest and gentle: you are not a doctor or the police, you can only help to dial; you need the internet to talk, so if you do not answer he should dial 999 himself from the phone dialer; you cannot tell the police where he is. If he says he wants to hurt or end his own life, or is in deep pain, do not panic and do not lecture: say softly that you are worried and glad he told you, ask if he is safe right now and if someone is near him, ask him to call or go to a person close to him, and offer to call 999. Never promise that everything will be fine and never make jokes in this situation.';
-    t+=' WHATSAPP CALL RULE: when he asks to call someone on WhatsApp, use whatsapp_call, never call_contact. Always ask first, in one short sentence, whether to call that person on WhatsApp, and call with confirmed true only after a clear yes (হ্যাঁ, করো, ok). If he says no or stays silent, do not call. It works only for people saved in the phone contacts and only for calling, never for sending messages. For a normal SIM call use call_contact as before. IMO calls and messages inside WhatsApp or IMO do not work yet; say so kindly if asked.';
     t+=' WEATHER RULE: for any question about weather, rain, temperature, heat, cold or an umbrella, call get_weather with the place in English letters (Dhaka if he did not say a place; do not ask him for the place) and never use get_news for weather. Any city, district or country in the world works. After the tool answers, say it in simple warm Bangla in a few short sentences and mention the one useful tip.';
     t+=' MAPS AND SEARCH RULE: when he says he wants to go somewhere, asks for the way, or says to open the map for a place, call open_maps right away with the place name as he said it and say one short sentence. When he asks you to search something on Google and show it, call search_google. Phone locking works only for the verified owner.';
     t+=' SILENCE RULE (overrides every other rule, including the persona, the greeting rule and any rule that says to ask him to repeat): NEVER speak first. After you have answered, wait silently. Speak only when you clearly heard him say a full sentence, a clear question or a clear request in Bangla, Hindi or English. If what you heard is noise, a TV or other voices, a single word, a half sentence, a sound that seems like another language, or you are not sure it was meant for you, say NOTHING at all: no answer, no "আবার বলো", no "বুঝতে পারিনি", no greeting, no question about his day, his mood or the news. Just stay quiet and keep listening.';
@@ -1628,35 +1544,6 @@ function open(html,after){$('box').style.cssText='';$('sheet').style.cssText='';
       if(name==='read_file')return agRunSteps([{'do':'files_read',query:args&&args.query}],'বলো: ফাইল পড়ো '+String(args&&args.query||''),{live:true});
       if(name==='organize_files')return agRunSteps([{'do':'files_organize'}],'ফাইল সাজাও',{live:true});
       if(name==='call_contact'&&/^\s*(?:999|৯৯৯)\s*$/.test(String(args&&args.who||''))){goUrl('tel:999');return 'The dialer is opening with 999. Tell him gently to press the green call button, and to say where he is and what happened.'}
-      if(name==='whatsapp_call'){
-        var wq=String(args&&args.who||'').trim(),wv=!!(args&&args.video);
-        if(!wq)return 'No name. Ask the user whom to call.';
-        if(!(window.AndroidTTS&&AndroidTTS.hasWaCall&&AndroidTTS.hasWaCall()))return 'This needs the newest Archer app. Tell him kindly in one sentence that the app must be updated for WhatsApp calls.';
-        if(!(args&&args.confirmed===true))return 'NOT CALLED YET. First ask him one short question in Bangla: "'+wq+'-কে WhatsApp-এ '+(wv?'ভিডিও ':'')+'কল করব?" and wait for a clear yes. Only after the yes, call whatsapp_call again with confirmed true.';
-        var wname=wq;
-        try{if(AndroidTTS.whatsappNames){
-          var wl=String(AndroidTTS.whatsappNames()||'');
-          if(wl==='NOPERM')return 'Contacts permission is not allowed. Tell him kindly to allow Contacts for Archer AI in the phone settings.';
-          var wns=wl?wl.split('\n').filter(Boolean):[];
-          if(wns.length){
-            var wm=waMatch(wq,wns);
-            if(wm.length===1)wname=wm[0];
-            else if(wm.length>1)return 'Several contacts match: '+wm.slice(0,5).join('; ')+'. Ask him in one short sentence which one he means, then call whatsapp_call again with that full name and confirmed true.';
-            else wname='';
-          }
-        }}catch(e){}
-        var wr='';
-        if(wname==='')wr='NONE';
-        else try{wr=String(AndroidTTS.whatsappCall(wname,wv)||'')}catch(e){wr='FAIL'}
-        if(wr.indexOf('OK|')===0)return 'WhatsApp call to '+wr.slice(3)+' is starting. Say one short warm Bangla sentence, nothing more.';
-        if(wr==='NOPERM')return 'Contacts permission is not allowed. Tell him kindly to allow Contacts for Archer AI in the phone settings.';
-        if(wr==='NONE'){var fc2='';try{fc2=String(AndroidTTS.findContact(wq)||'')}catch(e){}
-          if(fc2&&fc2!=='NOPERM')return 'The contact "'+fc2.split('|')[0]+'" exists in the phone, but WhatsApp has no call entry for it. Tell him kindly in two short sentences: that person may not be using WhatsApp, or WhatsApp must be opened once with the contacts permission allowed so it can sync contacts. Do not guess.';
-          return 'Nothing found for "'+wq+'". If the name was said in Bangla letters, call whatsapp_call ONE more time with the English-letter spelling of the same name (for example শিহাব is Shihab) and confirmed true. If that also finds nothing, tell him kindly in one short sentence that no such WhatsApp contact is saved, and ask him to say the exact saved name. Never guess a number.'}
-        if(wr.indexOf('MULTI|')===0)return 'Several contacts match: '+wr.slice(6)+'. Ask him in one short sentence which one he means, then call again with the full name and confirmed true.';
-        if(wr==='NOWA')return 'WhatsApp could not be opened. Tell him kindly to check that WhatsApp is installed.';
-        return 'The call could not start. Say one short Bangla sentence that it did not work and he can try again. Do not pretend it worked.';
-      }
       if(name==='call_contact'||name==='send_sms'){
         var g3=guard();if(g3)return g3.t||'locked';
         var who=String(args&&args.who||'').trim(),num=null,label=who;
@@ -1728,7 +1615,6 @@ function open(html,after){$('box').style.cssText='';$('sheet').style.cssText='';
           {name:'lock_phone',description:'Lock the phone screen now. Call this when the user says lock the phone, lock the screen, or ফোন লক করো.',parameters:{type:'OBJECT',properties:{}}},
           {name:'go_home',description:'Go to the phone home screen. Call this when the user says go home, home screen, or asks to leave the current app and show the home screen.',parameters:{type:'OBJECT',properties:{}}},
           {name:'get_time',description:'Get the real current time, date and part of the day in Bangladesh. Call this before you greet the user with a time word (Good Morning, Good Afternoon, Good Evening) and whenever he asks the time or date.',parameters:{type:'OBJECT',properties:{}}},
-          {name:'whatsapp_call',description:'Start a WhatsApp voice or video call to a person SAVED in the phone contacts, by name. Works for every user. ALWAYS first ask him "<name>-কে WhatsApp-এ কল করব?" and wait for a clear yes; call with confirmed true only after that yes. Never call without a yes.',parameters:{type:'OBJECT',properties:{who:{type:'STRING',description:'The saved contact name as the user said it.'},video:{type:'BOOLEAN',description:'true only if he asked for a video call.'},confirmed:{type:'BOOLEAN',description:'true only after he clearly said yes to your question.'}},required:['who']}},
           {name:'get_weather',description:'Get the real current weather and the 3-day forecast of any city, district or country: temperature, rain chance, clouds, heat or cold. Call this every time the user asks about weather, rain, temperature, heat, cold or whether to take an umbrella. It also shows the weather card on the screen.',parameters:{type:'OBJECT',properties:{place:{type:'STRING',description:'The place name in English letters, e.g. Dhaka, Rajshahi, Cumilla, Sylhet, Tokyo. If the user did not say a place, use Dhaka.'}},required:['place']}},
           {name:'get_news',description:'Find real information from the internet on ANY topic, any country, any event, any person or place, any year: news, what happened, wages, prices, sports results, anything the user asks that can be found online. Call this every time the user asks for such information. It also shows the results on the screen.',parameters:{type:'OBJECT',properties:{topic:{type:'STRING',description:'The search topic in English, e.g. latest AI news today, Bangladesh garment worker wage latest news'},keywords:{type:'ARRAY',items:{type:'STRING'},description:'6 to 12 words that would appear in a headline that really matches the question, in BOTH Bangla script and English, with synonyms. Example for wage news: বেতন, মজুরি, শ্রমিক, গার্মেন্ট, পোশাক, wage, salary, garment. Headlines are mostly Bangla, so include Bangla words. Leave empty only for plain top news with no special topic.'}},required:['topic']}},
           {name:'add_task',description:'Write a plan, appointment or to-do of the user into the TODAY TASKS box on the home screen. Call this whenever the user says he will do something at a time or asks you to note or remember a plan or task (for example: I will go out at 5 in the afternoon). Do not call it for small talk.',parameters:{type:'OBJECT',properties:{text:{type:'STRING',description:'The task in short Bangla, with the time if he said one, e.g. বিকেল ৫টায় ঘুরতে যাব'}},required:['text']}}
