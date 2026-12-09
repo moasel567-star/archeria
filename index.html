@@ -116,7 +116,7 @@ ul.tasks li.done::before{background:radial-gradient(circle,var(--cyan) 0 42%,tra
 </head><body><div class="app">
   <div class="hdr">
     <button class="sq nb" id="nbtn" aria-label="News"><i></i>LOG</button>
-    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v221</small></h1>
+    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v222</small></h1>
     <button class="sq" id="sq" aria-label="Settings">&#9881;</button>
   </div>
   <div class="row3">
@@ -1731,6 +1731,18 @@ function open(html,after){$('box').style.cssText='';$('sheet').style.cssText='';
       });
     }
   }
+  function glVocab(){
+    var out=['হোয়াটসঅ্যাপ','হোয়াটসঅ্যাপে ফোন দাও','আর্চার'],seen={};
+    out.forEach(function(x){seen[x]=1});
+    try{
+      ['whatsappNames','contactNames'].forEach(function(fn){
+        if(out.length>=100||!(window.AndroidTTS&&AndroidTTS[fn]))return;
+        var l=String(AndroidTTS[fn]()||'');if(l==='NOPERM')return;
+        l.split('\n').forEach(function(n){n=n.trim();if(n&&n.length<=30&&!seen[n]&&out.length<100){seen[n]=1;out.push(n)}});
+      });
+    }catch(e){}
+    return out;
+  }
   function glBuildSetup(c){
       var setup={setup:{
         model:'models/'+c[0],
@@ -1755,6 +1767,7 @@ function open(html,after){$('box').style.cssText='';$('sheet').style.cssText='';
         inputAudioTranscription:{},outputAudioTranscription:{}
       }};
       if(c[3]&&!window.__dNoLang)setup.setup.generationConfig.speechConfig.languageCode='bn-BD';
+      try{if(localStorage.getItem('ar_notr')!=='1'&&!window.__trOff){var gvv=glVocab();setup.setup.inputAudioTranscription={languageCodes:['bn-BD']};if(gvv.length)setup.setup.inputAudioTranscription.customVocabulary=gvv;window.__trOn=true}else window.__trOn=false}catch(eTr){window.__trOn=false}
       if(c[2]){
         // weak mic: keep 0.3s before the first word so word starts are not lost; wait 0.5s of silence so a short pause does not cut the sentence
         setup.setup.realtimeInputConfig={automaticActivityDetection:{startOfSpeechSensitivity:'START_SENSITIVITY_LOW',endOfSpeechSensitivity:'END_SENSITIVITY_HIGH',prefixPaddingMs:300,silenceDurationMs:400}};
@@ -1782,6 +1795,7 @@ function open(html,after){$('box').style.cssText='';$('sheet').style.cssText='';
     ws.onclose=function(ev){
       try{if(GL.nudgeAt&&Date.now()-GL.nudgeAt<3000)localStorage.setItem('ar_nonudge','1')}catch(e){}
       if(!GL.on||GL.ws!==ws)return;
+      if(!GL.ready&&window.__trOn&&ws._op){if(/transcri|vocab|languageCodes|Unknown name|INVALID_ARGUMENT|Invalid/i.test(String(ev&&ev.reason||''))||(ev&&ev.code===1007)){try{localStorage.setItem('ar_notr','1')}catch(eT){}}window.__trOff=true;window.__trOn=false;setTimeout(glConnect,200);return}
       if(!GL.ready){var retrySame=false;if(ws._op){var nsOn=false;try{nsOn=localStorage.getItem('ar_nosearch')!=='1'}catch(e4){}if(nsOn){try{localStorage.setItem('ar_nosearch','1')}catch(e6){}retrySame=true}else if(c&&c[3]){try{localStorage.setItem('ar_nolang','1')}catch(e5){}}}if(retrySame){setTimeout(glConnect,200);return}GL.tryI++;if(GL.tryI<GL.combos.length){setTimeout(glConnect,300)}else{toast('LIVE সংযোগ হয়নি'+(ev&&ev.reason?': '+String(ev.reason).slice(0,120):'')+'। পুরোনো পদ্ধতিতে কথা বলুন।');glStop()}return}
       if(Date.now()-GL.readyAt<6000)GL.rapid++;else GL.rapid=0;
       if(GL.rapid>3){toast('LIVE বারবার কেটে যাচ্ছে'+(ev&&ev.reason?': '+String(ev.reason).slice(0,100):''));glStop();return}
