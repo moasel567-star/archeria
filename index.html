@@ -116,7 +116,7 @@ ul.tasks li.done::before{background:radial-gradient(circle,var(--cyan) 0 42%,tra
 </head><body><div class="app">
   <div class="hdr">
     <button class="sq nb" id="nbtn" aria-label="News"><i></i>LOG</button>
-    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v224</small></h1>
+    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v225</small></h1>
     <button class="sq" id="sq" aria-label="Settings">&#9881;</button>
   </div>
   <div class="row3">
@@ -818,6 +818,7 @@ if(!window.Android){
       if(/হোম স্ক্রিন|হোমস্ক্রিন|হোমে যাও|হোম এ যাও|হোমে চলো|go home|home screen/.test(s)){setTimeout(function(){goUrl('archer://home')},900);return{t:'হোম স্ক্রিনে যাচ্ছি...'}}
       if(/ফোনের সেটিং|ফোন সেটিং|সেটিংস খোলো|সেটিংস ওপেন|সেটিং খোলো|সেটিং ওপেন|open settings/.test(s)){setTimeout(function(){goUrl('archer://settings')},900);return{t:'ফোনের সেটিংস খুলছি...'}}
     }
+    if(/(?:থেকে|হতে)/.test(waN(s))&&/দূরত্ব|কত\s*দূর|কতদূর|কিলোমিটার|কিমি|সময় লাগ|কতক্ষণ|কত ঘণ্টা|যেতে কত/.test(waN(s))&&!/আবহাওয়া|টাস্ক|সময় থেকে/.test(s)&&distParse(q))return{t:'দূরত্ব দেখছি, একটু অপেক্ষা করুন...',dist:true};
     if(/আবহাওয়া|ওয়েদার|\bweather\b|তাপমাত্রা|বৃষ্টি হবে|বৃষ্টি হ/.test(s)&&!/টাস্ক|task/.test(s))return{t:'আবহাওয়া দেখছি, একটু অপেক্ষা করুন...',wx:true};
     if(/খবর|সংবাদ|নিউজ|হেডলাইন|\bnews\b|headlines/.test(s)&&!((/কি খবর|কী খবর|কি খবর/.test(s))&&s.length<16)&&!/টাস্ক|task/.test(s))return{t:'ইন্টারনেট থেকে খবর খুঁজছি, একটু অপেক্ষা করুন...',news:true};
     var mc=musicCmd(q,s);if(mc)return mc;
@@ -845,6 +846,7 @@ if(!window.Android){
     if(liveSR())setTimeout(function(){if(talk)Android.listen()},350);
     if(!aiOn){$('stop').click()}
     var r=reply(q);
+    if(r&&r.dist){say('ai',r.t);distAsk(q);return}
     if(r&&r.wx){say('ai',r.t);weatherAsk(q);return}
     if(r&&r.news){say('ai',r.t);newsAsk(q);return}
     if(r){setTimeout(function(){say('ai',r.t,r.app);speak(r.t)},60);return}
@@ -883,6 +885,7 @@ if(!window.Android){
       if((window.__autoBg||document.hidden)&&!/আর্চার|আরচার|আর্চারের|archer|arcer|বস\b|boss/i.test(heard)){dbg('ignored (no wake word): '+heard.slice(0,30));relisten(300);return}
       say('me',heard);
       var r=reply(heard);
+      if(r&&r.dist){say('ai',r.t);distAsk(heard);return}
       if(r&&r.wx){say('ai',r.t);weatherAsk(heard);return}
       if(r&&r.news){say('ai',r.t);newsAsk(heard);return}
       if(r){say('ai',r.t,r.app);speak(r.t);return}
@@ -1083,6 +1086,59 @@ function open(html,after){$('box').style.cssText='';$('sheet').style.cssText='';
       bx.style.borderRadius='16px';bx.style.background='rgba(48,70,62,.9)';bx.style.padding='14px';bx.style.boxShadow='0 10px 30px rgba(0,0,0,.45)';bx.style.backdropFilter='blur(6px)';bx.style.webkitBackdropFilter='blur(6px)';bx.style.maxHeight='100%';bx.style.overflowY='auto';
     });
   }
+  /* v225: distance and driving time between two places (free: Open-Meteo/OpenStreetMap geocoding + OSRM road routing) */
+  function toBnD(n){return String(n).replace(/\d/g,function(d){return '০১২৩৪৫৬৭৮৯'.charAt(+d)})}
+  function distParse(q){
+    var x=waN(String(q||'')).replace(/[?।!,]/g,' ').replace(/\s+/g,' ').trim();
+    var m=x.match(/^(.*?)\s*(?:থেকে|হতে)\s*(.+)$/);
+    if(!m)return null;
+    var junk=/(?:^|\s)(?:আচ্ছা|আমাকে|আমায়|বলো|বল|তো|আর্চার|একটু|বলুন|জানাও|বলতে পারো|এখন|ধরো)(?=\s|$)/g;
+    var a=m[1].replace(junk,' ').replace(/\s+/g,' ').trim();
+    var rest=m[2].replace(/\s+/g,' ').trim();
+    var stop=/\s+(?:পর্যন্ত|পর্যন্ত|যেতে|দূরত্ব|দূরত্ব|কত|কতদূর|কতক্ষণ|কিলোমিটার|কিমি|সময়|গাড়িতে|গাড়ি|বাসে|ট্রেনে|distance|how)(?=\s|$)/i;
+    var si=rest.search(stop),b=(si>-1?rest.slice(0,si):rest).trim();
+    var fw=b.split(' ');
+    if(fw.length&&/^(?:দূরত্ব|দূরত্ব|কত|যেতে|কতদূর)$/.test(fw[0]))return null;
+    b=b.replace(/(?:য়ের|ের)$/,'').replace(/ায়$/,'া').replace(/(?<=[ীাি])তে$/,'');if(b.length>3)b=b.replace(/ে$/,'');
+    a=a.replace(/ায়$/,'া');
+    if(!a||!b||a.length>40||b.length>40)return null;
+    return{a:a,b:b};
+  }
+  function geoAny(place){
+    var pl=String(place||'').trim().replace(/\s*(শহর|শহরের|জেলা|জেলার)\s*$/,'').trim(),cand=[],seen={};
+    function add(x){x=String(x||'').trim();if(x&&!seen[x]){seen[x]=1;cand.push(x)}}
+    [pl,pl.replace(/(য়ের|ের|তে|য়|র)$/,''),pl.replace(/(ে)$/,'')].forEach(function(x){if(WXBN[x])add(WXBN[x])});
+    add(pl);
+    function om(n){return fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(n)+'&count=1&language=en&format=json').then(function(r){return r.json()}).then(function(j){var g=j&&j.results&&j.results[0];return g?{lat:g.latitude,lon:g.longitude}:null}).catch(function(){return null})}
+    function nom(n){return fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(n)).then(function(r){return r.json()}).then(function(j){var g=j&&j[0];return g?{lat:+g.lat,lon:+g.lon}:null}).catch(function(){return null})}
+    var i=0;
+    function next(){if(i>=cand.length)return nom(pl);return om(cand[i++]).then(function(g){return g||next()})}
+    return next();
+  }
+  function distGet(a,b){
+    return Promise.all([geoAny(a),geoAny(b)]).then(function(g){
+      if(!g[0])return{nf:a};if(!g[1])return{nf:b};
+      var A=g[0],B=g[1];
+      function hav(){var R=6371,t=Math.PI/180,dl=(B.lat-A.lat)*t,dn=(B.lon-A.lon)*t,h=Math.sin(dl/2)*Math.sin(dl/2)+Math.cos(A.lat*t)*Math.cos(B.lat*t)*Math.sin(dn/2)*Math.sin(dn/2);return 2*R*Math.asin(Math.sqrt(h))}
+      return fetch('https://router.project-osrm.org/route/v1/driving/'+A.lon+','+A.lat+';'+B.lon+','+B.lat+'?overview=false').then(function(r){return r.json()}).then(function(j){
+        var rt=j&&j.routes&&j.routes[0];if(!rt)throw 0;
+        return{km:rt.distance/1000,min:rt.duration/60,road:true};
+      }).catch(function(){return{km:hav(),min:0,road:false}});
+    });
+  }
+  function distText(d,a,b){
+    if(d.nf)return '"'+d.nf+'" জায়গাটা খুঁজে পেলাম না। জেলা বা বড় শহরের নাম আবার বলুন।';
+    var km=Math.round(d.km/5)*5||Math.round(d.km);if(d.km<20)km=Math.round(d.km);
+    if(!d.road)return a+' থেকে '+b+' সরলরেখায় প্রায় '+toBnD(km)+' কিলোমিটার। রাস্তার সঠিক হিসাব এখন আনতে পারলাম না।';
+    var mn=Math.round(d.min/10)*10,h=Math.floor(mn/60),m=mn%60,tm=(h?toBnD(h)+' ঘণ্টা':'')+(m?(h?' ':'')+toBnD(m)+' মিনিট':'');
+    if(!tm)tm=toBnD(Math.max(1,Math.round(d.min)))+' মিনিট';
+    return a+' থেকে '+b+' গাড়িতে প্রায় '+toBnD(km)+' কিলোমিটার। জ্যাম আর বিশ্রাম ছাড়া প্রায় '+tm+' লাগতে পারে।';
+  }
+  function distAsk(q){
+    var p=distParse(q);
+    if(!p){var t0='কোথা থেকে কোথায় যাবেন, দুটো জায়গার নাম বলুন।';say('ai',t0);speak(t0);return}
+    distGet(p.a,p.b).then(function(d){var t=distText(d,p.a,p.b);say('ai',t);speak(t)}).catch(function(){var t='এখন দূরত্ব আনতে পারলাম না, ইন্টারনেট দেখে আবার বলুন।';say('ai',t);speak(t)});
+  }
   function weatherAsk(q){
     var pl=String(q||'').replace(/আজকের|আজকে|আগামীকাল|আবহাওয়া|আবহাওয়ার|ওয়েদার|weather|temperature|তাপমাত্রা|কেমন|বৃষ্টি|হবে|হবেনা|বলো|বলুন|দেখাও|দেখান|দাও|এখন|today|tomorrow|rain|will|there|what|how|is|the|in|of|\?/gi,' ').replace(/\s+/g,' ').trim();
     wxGet(pl||'Dhaka').then(function(d){
@@ -1195,6 +1251,7 @@ function open(html,after){$('box').style.cssText='';$('sheet').style.cssText='';
     t+=' ABOUT-ME RULE (overrides every rule about short answers): when anybody asks what you can do, what your work or features are, or how you can help, tell the COMPLETE list in simple warm Bangla, one by one: you talk in Bangla, Hindi and English and answer any question and explain things clearly; you tell stories; you tell today\'s news of Bangladesh and the world; you tell the time; you open apps like YouTube, Facebook, Messenger, WhatsApp, bKash, Pathao, Daraz, Camera and Settings; you call a person by name and send an SMS; you play videos on YouTube; you open the map and show the way; you search Google; you go to the home screen; you add things to his task list for today; you can look through the camera or the shared screen and tell what you see; you can change your voice style; and you can lock the phone, but only for the verified owner. Then be honest and gentle about what you cannot do yet: you can call and send an SMS like a normal SIM phone, you can also call a person saved in his contacts on WhatsApp by name, after asking him first, but you cannot yet send a message inside WhatsApp, IMO or Facebook Messenger, and you cannot call on IMO, you can only open those apps. Say it kindly, so that no person feels upset or let down, because every person is precious to him, and tell the person what you can do instead, for example call with the SIM, send an SMS, or open the app so he can do it himself. Never promise or pretend that you can do something that is not in the list.';
     t+=' CARE RULE: if he says he wants to hurt or end his own life, or is in deep pain, do not panic and do not lecture: say softly that you are worried and glad he told you, ask if he is safe right now and if someone is near him, and ask him to be with a person close to him. Never joke in this situation and never promise that everything will be fine.';
     t+=' WHATSAPP CALL RULE: when he asks to call someone on WhatsApp, use whatsapp_call, never call_contact. Always ask first, in one short sentence, whether to call that person on WhatsApp, and call with confirmed true only after a clear yes (হ্যাঁ, করো, ok). If he says no or stays silent, do not call. It works only for people saved in the phone contacts and only for calling, never for sending messages. For a normal SIM call use call_contact as before. IMO calls and messages inside WhatsApp or IMO do not work yet; say so kindly if asked.';
+    t+=' DISTANCE RULE: when he asks how far a place is or how long it takes to go from one place to another, call get_distance with both places, then say exactly what the tool gives. Never guess a distance or time yourself and never use get_news for it. If he names only one place and not where he starts, ask him in one short sentence where he starts.';
     t+=' WEATHER RULE: for any question about weather, rain, temperature, heat, cold or an umbrella, call get_weather with the place in English letters (Dhaka if he did not say a place; do not ask him for the place) and never use get_news for weather. Any city, district or country in the world works. After the tool answers, say it in simple warm Bangla in a few short sentences and mention the one useful tip.';
     t+=' MAPS AND SEARCH RULE: when he says he wants to go somewhere, asks for the way, or says to open the map for a place, call open_maps right away with the place name as he said it and say one short sentence. When he asks you to search something on Google and show it, call search_google. Phone locking works only for the verified owner.';
     t+=' SILENCE RULE (overrides every other rule, including the persona, the greeting rule and any rule that says to ask him to repeat): NEVER speak first. After you have answered, wait silently. Speak only when you clearly heard him say a full sentence, a clear question or a clear request in Bangla, Hindi or English. If what you heard is noise, a TV or other voices, a single word, a half sentence, a sound that seems like another language, or you are not sure it was meant for you, say NOTHING at all: no answer, no "আবার বলো", no "বুঝতে পারিনি", no greeting, no question about his day, his mood or the news. Just stay quiet and keep listening.';
@@ -1621,6 +1678,13 @@ function open(html,after){$('box').style.cssText='';$('sheet').style.cssText='';
         return 'The Google search for "'+sq+'" is opening now. Say ONE short sentence that you opened the search, and nothing more.'}
       if(name==='go_home'){setTimeout(function(){goUrl('archer://home')},700);return 'Going to the home screen now. Say one short sentence that you came to the home screen.'}
       if(name==='get_time')return 'Now: '+dayNow()+'. Use only this part of the day in your greeting, never another one.';
+      if(name==='get_distance'){var da=String(args&&args.from||'').trim(),db=String(args&&args.to||'').trim();
+        if(!da||!db)return 'Ask him in one short Bangla sentence from which place to which place.';
+        try{say('ai','🗺️ দূরত্ব দেখছি: '+da+' → '+db)}catch(e0){}
+        return distGet(da,db).then(function(d){
+          if(d.nf)return 'PLACE NOT FOUND: say one short Bangla sentence that you could not find the place "'+d.nf+'" and ask him to say it again or name the district. Do NOT guess any number.';
+          return 'Distance found. Say exactly this in simple warm Bangla and add nothing else, no other numbers: '+distText(d,da,db)
+        }).catch(function(){return 'DISTANCE FAILED: say one short Bangla sentence that you could not get the distance now because of the internet. Do NOT guess any number.'})}
       if(name==='get_weather'){var pw=String(args&&args.place||'').trim()||'Dhaka';
         try{say('ai','🌤️ আবহাওয়া দেখছি: '+pw)}catch(e0){}
         return wxGet(pw).then(function(d){
@@ -1759,6 +1823,7 @@ function open(html,after){$('box').style.cssText='';$('sheet').style.cssText='';
           {name:'go_home',description:'Go to the phone home screen. Call this when the user says go home, home screen, or asks to leave the current app and show the home screen.',parameters:{type:'OBJECT',properties:{}}},
           {name:'get_time',description:'Get the real current time, date and part of the day in Bangladesh. Call this before you greet the user with a time word (Good Morning, Good Afternoon, Good Evening) and whenever he asks the time or date.',parameters:{type:'OBJECT',properties:{}}},
           {name:'whatsapp_call',description:'Start a WhatsApp voice or video call to a person SAVED in the phone contacts, by name. Works for every user. ALWAYS first ask him "<name>-কে WhatsApp-এ কল করব?" and wait for a clear yes; call with confirmed true only after that yes. Never call without a yes.',parameters:{type:'OBJECT',properties:{who:{type:'STRING',description:'The saved contact name as the user said it.'},video:{type:'BOOLEAN',description:'true only if he asked for a video call.'},confirmed:{type:'BOOLEAN',description:'true only after he clearly said yes to your question.'}},required:['who']}},
+          {name:'get_distance',description:'Get the real road distance in kilometres and the driving time between two places (cities, districts, towns, in Bangladesh or anywhere). Call this whenever he asks how far a place is, the distance, or how long it takes to go by car from one place to another. Pass both places as he said them.',parameters:{type:'OBJECT',properties:{from:{type:'STRING',description:'Starting place as the user said it.'},to:{type:'STRING',description:'Destination place as the user said it.'}},required:['from','to']}},
           {name:'get_weather',description:'Get the real current weather and the 3-day forecast of any city, district or country: temperature, rain chance, clouds, heat or cold. Call this every time the user asks about weather, rain, temperature, heat, cold or whether to take an umbrella. It also shows the weather card on the screen.',parameters:{type:'OBJECT',properties:{place:{type:'STRING',description:'The place name in English letters, e.g. Dhaka, Rajshahi, Cumilla, Sylhet, Tokyo. If the user did not say a place, use Dhaka.'}},required:['place']}},
           {name:'get_news',description:'Find real information from the internet on ANY topic, any country, any event, any person or place, any year: news, what happened, wages, prices, sports results, anything the user asks that can be found online. Call this every time the user asks for such information. It also shows the results on the screen.',parameters:{type:'OBJECT',properties:{topic:{type:'STRING',description:'The search topic in English, e.g. latest AI news today, Bangladesh garment worker wage latest news'},keywords:{type:'ARRAY',items:{type:'STRING'},description:'6 to 12 words that would appear in a headline that really matches the question, in BOTH Bangla script and English, with synonyms. Example for wage news: বেতন, মজুরি, শ্রমিক, গার্মেন্ট, পোশাক, wage, salary, garment. Headlines are mostly Bangla, so include Bangla words. Leave empty only for plain top news with no special topic.'}},required:['topic']}},
           {name:'add_task',description:'Write a plan, appointment or to-do of the user into the TODAY TASKS box on the home screen. Call this whenever the user says he will do something at a time or asks you to note or remember a plan or task (for example: I will go out at 5 in the afternoon). Do not call it for small talk.',parameters:{type:'OBJECT',properties:{text:{type:'STRING',description:'The task in short Bangla, with the time if he said one, e.g. বিকেল ৫টায় ঘুরতে যাব'}},required:['text']}}
