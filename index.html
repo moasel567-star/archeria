@@ -116,7 +116,7 @@ ul.tasks li.done::before{background:radial-gradient(circle,var(--cyan) 0 42%,tra
 </head><body><div class="app">
   <div class="hdr">
     <button class="sq nb" id="nbtn" aria-label="News"><i></i>LOG</button>
-    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v219</small></h1>
+    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v220</small></h1>
     <button class="sq" id="sq" aria-label="Settings">&#9881;</button>
   </div>
   <div class="row3">
@@ -457,27 +457,48 @@ if(!window.Android){
     x=x.replace(/\s+/g,' ').trim().replace(/(?:কে|ke)[।.]?$/i,'').trim();
     return{name:x,video:vid};
   }
+  function waUi(nm,vd){
+    if(!(window.AndroidTTS&&AndroidTTS.hasWaUi&&AndroidTTS.hasWaUi()))return null;
+    var al='';try{al=String(AndroidTTS.contactNames?AndroidTTS.contactNames():'')}catch(e){}
+    if(al==='NOPERM')return{t:'Contacts-এর অনুমতি দিন: ফোনের সেটিংসে Archer AI → Permissions → Contacts।'};
+    var all=al?al.split('\n').filter(Boolean):[];
+    var m=all.length?waMatch(nm,all):[];
+    if(m.length>1)return{t:'কোন '+nm+'? '+m.slice(0,5).join(', ')+'। পুরো নামটা বলুন।'};
+    if(!m.length){
+      var ws=String(nm).split(/\s+/).map(nameSkel).filter(function(k){return k&&k.length>=3}),cand=all.filter(function(n){var k=nameSkel(n);return ws.some(function(w){return k.indexOf(w)>-1})});
+      if(cand.length===1){window.__waPend={name:cand[0],video:!!vd,at:Date.now()};return{t:'"'+nm+'" নামে হুবহু পেলাম না। কাছাকাছি একজন আছে: '+cand[0]+'। তাকে WhatsApp-এ কল করব? "হ্যাঁ" বলুন, না চাইলে "না" বলুন।'}}
+      if(cand.length>1){window.__waAsk=Date.now();return{t:'"'+nm+'" নামে হুবহু পেলাম না। কাছাকাছি: '+cand.slice(0,6).join(', ')+'। কাকে কল করব? পুরো নামটা লিখুন।'}}
+      return{t:'ফোনের কন্টাক্টে "'+nm+'" নামে কাউকে পেলাম না। নামটা কীভাবে সেভ করা আছে একবার দেখে বলুন।'};
+    }
+    var pick=m[0],r='';
+    try{r=String(AndroidTTS.whatsappUiCall(pick,!!vd)||'')}catch(e){r='FAIL'}
+    if(r==='NOACC')return{t:'কল করতে "নিরাপদ সহায়ক সেবা" চালু থাকা লাগবে। Archer-এর Settings-এ "নিরাপদ সহায়ক সেবা" থেকে "সেটিংস খুলুন" চাপুন, Archer AI চালু করুন, তারপর আবার বলুন।'};
+    if(r==='NOWA')return{t:'WhatsApp খোলা গেল না। অ্যাপটা ইনস্টল আছে কিনা দেখুন।'};
+    if(r!=='OK')return{t:'কল শুরু করা গেল না, আবার চেষ্টা করুন।'};
+    var n=0,iv=setInterval(function(){
+      n++;var st='';try{st=String(AndroidTTS.whatsappUiStatus()||'')}catch(e){st=''}
+      if(st.indexOf('RUNNING')===0&&n<30)return;
+      clearInterval(iv);
+      if(st.indexOf('DONE')===0)return;
+      var inf=st.split('|')[1]||'',tx=st.indexOf('NOTFOUND')===0?'WhatsApp-এর সার্চে "'+pick+'" নামে কাউকে পেলাম না।':'WhatsApp-এ কল বোতামটা খুঁজে পেলাম না ('+st.split('|')[0]+')। এই লেখার স্ক্রিনশট পাঠান। বোতাম: '+inf;
+      try{say('ai',tx)}catch(e){}
+    },2000);
+    return{t:pick+'-কে WhatsApp-এ খুঁজছি, একটু অপেক্ষা করুন।'};
+  }
   function waDo(nm,vd){
     if(!(window.AndroidTTS&&AndroidTTS.hasWaCall&&AndroidTTS.hasWaCall()))return{t:'WhatsApp কলের জন্য অ্যাপ আপডেট করতে হবে।'};
     var wl='';try{wl=String(AndroidTTS.whatsappNames?AndroidTTS.whatsappNames():'')}catch(e){}
     if(wl==='NOPERM')return{t:'Contacts-এর অনুমতি দিন: ফোনের সেটিংসে Archer AI → Permissions → Contacts।'};
     var names=wl?wl.split('\n').filter(Boolean):[],pick=nm;
-    if(!names.length){var fcN='';try{fcN=String(AndroidTTS.findContact?AndroidTTS.findContact(nm):'')}catch(e){}
-      return{t:'পরীক্ষা: WhatsApp-এর কন্টাক্ট তথ্য ফোনে ০টি পাওয়া গেল। সাধারণ কন্টাক্টে "'+nm+'" '+(fcN&&fcN!=='NOPERM'&&fcN!=='NONE'?'পাওয়া গেছে।':'পাওয়া যায়নি।')+' এই লেখাটার স্ক্রিনশট পাঠান।'}}
     if(names.length){
       var m=waMatch(nm,names);
       if(m.length===1)pick=m[0];
       else if(m.length>1)return{t:'কোন '+nm+'? '+m.slice(0,5).join(', ')+'। পুরো নামটা বলুন।'};
-      else{
-        var ws=String(nm).split(/\s+/).map(nameSkel).filter(function(k){return k&&k.length>=3}),cand=names.filter(function(n){var k=nameSkel(n);return ws.some(function(w){return k.indexOf(w)>-1})});
-        if(cand.length===1){window.__waPend={name:cand[0],video:!!vd,at:Date.now()};return{t:'"'+nm+'" নামে হুবহু পেলাম না। কাছাকাছি একজন আছে: '+cand[0]+'। তাকে WhatsApp-এ কল করব? "হ্যাঁ" বলুন, না চাইলে "না" বলুন।'}}
-        if(cand.length>1){window.__waAsk=Date.now();return{t:'"'+nm+'" নামে হুবহু পেলাম না। কাছাকাছি: '+cand.slice(0,6).join(', ')+'। কাকে কল করব? পুরো নামটা লিখুন।'}}
-        return{t:'ফোনে '+names.length+' জন WhatsApp কন্টাক্ট পেয়েছি, কিন্তু "'+nm+'"-এর কাছাকাছি নাম নেই। নমুনা: '+names.slice(0,6).join(', ')+'। এই লেখার স্ক্রিনশট পাঠান।'};
-      }
-    }
+      else{var u0=waUi(nm,vd);if(u0)return u0;return{t:nm+' নামে WhatsApp-এ কাউকে পেলাম না। নামটা Contacts-এ সেভ আছে কিনা আর তার WhatsApp আছে কিনা দেখুন।'}}
+    }else{var u1=waUi(nm,vd);if(u1)return u1}
     var r='';try{r=String(AndroidTTS.whatsappCall(pick,!!vd)||'')}catch(e){r='FAIL'}
     if(r.indexOf('OK|')===0)return{t:r.slice(3)+'-কে WhatsApp-এ কল শুরু হচ্ছে।'};
-    if(r==='NONE')return{t:nm+' নামে WhatsApp-এ কাউকে পেলাম না।'};
+    if(r==='NONE'){var u2=waUi(nm,vd);if(u2)return u2;return{t:nm+' নামে WhatsApp-এ কাউকে পেলাম না।'}}
     if(r==='NOWA')return{t:'WhatsApp খোলা গেল না। অ্যাপটা ইনস্টল আছে কিনা দেখুন।'};
     if(r==='NOPERM')return{t:'Contacts-এর অনুমতি দিন।'};
     return{t:'কল শুরু করা গেল না, আবার চেষ্টা করুন।'};
@@ -1655,7 +1676,7 @@ function open(html,after){$('box').style.cssText='';$('sheet').style.cssText='';
         else try{wr=String(AndroidTTS.whatsappCall(wname,wv)||'')}catch(e){wr='FAIL'}
         if(wr.indexOf('OK|')===0)return 'WhatsApp call to '+wr.slice(3)+' is starting. Say one short warm Bangla sentence, nothing more.';
         if(wr==='NOPERM')return 'Contacts permission is not allowed. Tell him kindly to allow Contacts for Archer AI in the phone settings.';
-        if(wr==='NONE'){var fc2='';try{fc2=String(AndroidTTS.findContact(wq)||'')}catch(e){}
+        if(wr==='NONE'){var wu=waUi(wq,wv);if(wu)return 'Tell him in one short simple Bangla sentence, nothing more: "'+wu.t+'"';var fc2='';try{fc2=String(AndroidTTS.findContact(wq)||'')}catch(e){}
           if(fc2&&fc2!=='NOPERM')return 'The contact "'+fc2.split('|')[0]+'" exists in the phone, but WhatsApp has no call entry for it. Tell him kindly in two short sentences: that person may not be using WhatsApp, or WhatsApp must be opened once with the contacts permission allowed so it can sync contacts. Do not guess.';
           return 'Nothing found for "'+wq+'". If the name was said in Bangla letters, call whatsapp_call ONE more time with the English-letter spelling of the same name (for example শিহাব is Shihab) and confirmed true. If that also finds nothing, tell him kindly in one short sentence that no such WhatsApp contact is saved, and ask him to say the exact saved name. Never guess a number.'}
         if(wr.indexOf('MULTI|')===0)return 'Several contacts match: '+wr.slice(6)+'. Ask him in one short sentence which one he means, then call again with the full name and confirmed true.';
