@@ -116,7 +116,7 @@ ul.tasks li.done::before{background:radial-gradient(circle,var(--cyan) 0 42%,tra
 </head><body><div class="app">
   <div class="hdr">
     <button class="sq nb" id="nbtn" aria-label="News"><i></i>LOG</button>
-    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v225</small></h1>
+    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v226</small></h1>
     <button class="sq" id="sq" aria-label="Settings">&#9881;</button>
   </div>
   <div class="row3">
@@ -473,7 +473,7 @@ if(!window.Android){
       if(st.indexOf('RUNNING')===0&&n<30)return;
       clearInterval(iv);
       if(st.indexOf('DONE')===0)return;
-      var inf=st.split('|')[1]||'',tx=st.indexOf('NOTFOUND')===0?'WhatsApp-এর সার্চে "'+pick+'" নামে কাউকে পেলাম না।':'WhatsApp-এ কল বোতামটা খুঁজে পেলাম না ('+st.split('|')[0]+')। এই লেখার স্ক্রিনশট পাঠান। বোতাম: '+inf;
+      var inf=st.split('|')[1]||'',tx=st.indexOf('CLICKFAIL')===0?'কল বোতামে চাপ ও ছোঁয়া দিলাম, কিন্তু WhatsApp কল শুরু করল না। এই লেখাটা পাঠান: '+inf:st.indexOf('NOTFOUND')===0?'WhatsApp-এর সার্চে "'+pick+'" নামে কাউকে পেলাম না।':'WhatsApp-এ কল বোতামটা খুঁজে পেলাম না ('+st.split('|')[0]+')। এই লেখার স্ক্রিনশট পাঠান। বোতাম: '+inf;
       try{say('ai',tx)}catch(e){}
     },2000);
     return{t:pick+'-কে WhatsApp-এ খুঁজছি, একটু অপেক্ষা করুন।'};
