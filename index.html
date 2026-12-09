@@ -116,7 +116,7 @@ ul.tasks li.done::before{background:radial-gradient(circle,var(--cyan) 0 42%,tra
 </head><body><div class="app">
   <div class="hdr">
     <button class="sq nb" id="nbtn" aria-label="News"><i></i>LOG</button>
-    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v220</small></h1>
+    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v221</small></h1>
     <button class="sq" id="sq" aria-label="Settings">&#9881;</button>
   </div>
   <div class="row3">
@@ -460,17 +460,10 @@ if(!window.Android){
   function waUi(nm,vd){
     if(!(window.AndroidTTS&&AndroidTTS.hasWaUi&&AndroidTTS.hasWaUi()))return null;
     var al='';try{al=String(AndroidTTS.contactNames?AndroidTTS.contactNames():'')}catch(e){}
-    if(al==='NOPERM')return{t:'Contacts-এর অনুমতি দিন: ফোনের সেটিংসে Archer AI → Permissions → Contacts।'};
-    var all=al?al.split('\n').filter(Boolean):[];
+    var all=(al&&al!=='NOPERM')?al.split('\n').filter(Boolean):[];
     var m=all.length?waMatch(nm,all):[];
     if(m.length>1)return{t:'কোন '+nm+'? '+m.slice(0,5).join(', ')+'। পুরো নামটা বলুন।'};
-    if(!m.length){
-      var ws=String(nm).split(/\s+/).map(nameSkel).filter(function(k){return k&&k.length>=3}),cand=all.filter(function(n){var k=nameSkel(n);return ws.some(function(w){return k.indexOf(w)>-1})});
-      if(cand.length===1){window.__waPend={name:cand[0],video:!!vd,at:Date.now()};return{t:'"'+nm+'" নামে হুবহু পেলাম না। কাছাকাছি একজন আছে: '+cand[0]+'। তাকে WhatsApp-এ কল করব? "হ্যাঁ" বলুন, না চাইলে "না" বলুন।'}}
-      if(cand.length>1){window.__waAsk=Date.now();return{t:'"'+nm+'" নামে হুবহু পেলাম না। কাছাকাছি: '+cand.slice(0,6).join(', ')+'। কাকে কল করব? পুরো নামটা লিখুন।'}}
-      return{t:'ফোনের কন্টাক্টে "'+nm+'" নামে কাউকে পেলাম না। নামটা কীভাবে সেভ করা আছে একবার দেখে বলুন।'};
-    }
-    var pick=m[0],r='';
+    var pick=m.length?m[0]:String(nm).trim(),r='';
     try{r=String(AndroidTTS.whatsappUiCall(pick,!!vd)||'')}catch(e){r='FAIL'}
     if(r==='NOACC')return{t:'কল করতে "নিরাপদ সহায়ক সেবা" চালু থাকা লাগবে। Archer-এর Settings-এ "নিরাপদ সহায়ক সেবা" থেকে "সেটিংস খুলুন" চাপুন, Archer AI চালু করুন, তারপর আবার বলুন।'};
     if(r==='NOWA')return{t:'WhatsApp খোলা গেল না। অ্যাপটা ইনস্টল আছে কিনা দেখুন।'};
