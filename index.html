@@ -116,7 +116,7 @@ ul.tasks li.done::before{background:radial-gradient(circle,var(--cyan) 0 42%,tra
 </head><body><div class="app">
   <div class="hdr">
     <button class="sq nb" id="nbtn" aria-label="News"><i></i>LOG</button>
-    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v227</small></h1>
+    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v228</small></h1>
     <button class="sq" id="sq" aria-label="Settings">&#9881;</button>
   </div>
   <div class="row3">
@@ -998,6 +998,26 @@ if(!window.Android){
   return L.join('\n').replace(/AIza[0-9A-Za-z_\-]{20,}/g,'[key]').replace(/key=[^&\s]+/g,'key=[hidden]');
 }
 function open(html,after){$('box').style.cssText='';$('sheet').style.cssText='';$('box').innerHTML=html+'<button class="x" id="cls">Close</button>';$('sheet').className='sheet open';$('cls').onclick=close;if(after)after()}
+  /* v228: three small buttons on the news and weather boxes: bigger/smaller, fold, close */
+  function panelCtl(){
+    var bx=$('box'),sh=$('sheet');if(!bx||!sh||bx.querySelector('#pctl'))return;
+    var bar=document.createElement('div');bar.id='pctl';bar.style.cssText='display:flex;justify-content:flex-end;gap:8px;margin:0 0 8px';
+    function mk(t,lbl,fn){var b=document.createElement('button');b.type='button';b.textContent=t;b.setAttribute('aria-label',lbl);b.style.cssText='width:34px;height:34px;border-radius:10px;border:1px solid rgba(53,240,138,.6);background:rgba(0,0,0,.35);color:#35f08a;font:800 17px/1 var(--display);padding:0;cursor:pointer';b.onclick=fn;bar.appendChild(b);return b}
+    var big=false,fold=false,sv=sh.style.paddingTop;
+    var bEx=mk('\u2197','বড় করুন',function(){
+      big=!big;
+      if(big){sv=sh.style.paddingTop;sh.style.paddingTop='12px';sh.style.alignItems='flex-start';bx.style.width='100%';bx.style.maxWidth='100%';bx.style.maxHeight='100%';bx.style.minHeight='92%';bEx.textContent='\u2199'}
+      else{sh.style.paddingTop=sv;bx.style.width='';bx.style.maxWidth='';bx.style.minHeight='';bEx.textContent='\u2197'}
+    });
+    var bFo=mk('\u2304','গুটিয়ে নিন',function(){
+      fold=!fold;var k=bx.children,i,first=true;
+      for(i=0;i<k.length;i++){if(k[i]===bar)continue;if(first){first=false;continue}k[i].style.display=fold?'none':''}
+      bFo.textContent=fold?'\u2303':'\u2304';
+      if(fold){bx.style.minHeight='';bx.style.height='auto'}else{bx.style.height=''}
+    });
+    mk('\u2715','বন্ধ করুন',function(){close()});
+    bx.insertBefore(bar,bx.firstChild);
+  }
   function close(){$('sheet').className='sheet'}
   $('sheet').addEventListener('click',function(e){if(e.target===$('sheet'))close()});
   function pMemory(){open('<h2>MEMORY</h2>'+(mem.length?'<ul>'+mem.map(function(m){return'<li>'+esc(m)+'</li>'}).join('')+'</ul>':'<p>Nothing saved yet. In CHAT say "remember my favorite color is blue".</p>')+'<button class="x" id="clr">Clear memory</button>',function(){$('clr').onclick=function(){mem=[];save('ar_mem',mem);pMemory()}})}
@@ -1105,6 +1125,7 @@ function open(html,after){$('box').style.cssText='';$('sheet').style.cssText='';
       var bx=$('box'),sh=$('sheet');
       sh.style.alignItems='flex-start';sh.style.paddingTop='150px';
       bx.style.borderRadius='16px';bx.style.background='rgba(48,70,62,.9)';bx.style.padding='14px';bx.style.boxShadow='0 10px 30px rgba(0,0,0,.45)';bx.style.backdropFilter='blur(6px)';bx.style.webkitBackdropFilter='blur(6px)';bx.style.maxHeight='100%';bx.style.overflowY='auto';
+      panelCtl();
     });
   }
   /* v225: distance and driving time between two places (free: Open-Meteo/OpenStreetMap geocoding + OSRM road routing) */
@@ -2146,6 +2167,7 @@ $('snb').onclick=function(){var v=sensV(),n=v>=1?0.7:(v>=0.65?0.45:1.0);try{loca
   function pNews(){
     open('<h2>TODAY HEADLINES</h2><ul id="nl" style="list-style:none;padding:0;display:flex;flex-direction:column;gap:10px"></ul>',function(){
       news.forEach(function(n){var li=document.createElement('li');var a=document.createElement('a');a.href=n.u;a.target='_blank';a.rel='noopener';a.style.color='var(--white)';a.textContent=n.t;li.appendChild(a);$('nl').appendChild(li)});
+      panelCtl();
     });
   }
   function newsLoad(){
