@@ -116,7 +116,7 @@ ul.tasks li.done::before{background:radial-gradient(circle,var(--cyan) 0 42%,tra
 </head><body><div class="app">
   <div class="hdr">
     <button class="sq nb" id="nbtn" aria-label="News"><i></i>LOG</button>
-    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v230</small></h1>
+    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v231</small></h1>
     <button class="sq" id="sq" aria-label="Settings">&#9881;</button>
   </div>
   <div class="row3">
@@ -1008,18 +1008,18 @@ function open(html,after){$('box').style.cssText='';$('sheet').style.cssText='';
     var lf=document.createElement('div');lf.style.cssText='flex:1;min-width:0';kids.forEach(function(k){lf.appendChild(k)});
     var bar=document.createElement('div');bar.id='pctl';bar.style.cssText='display:flex;gap:0;flex:none';
     function mk(t,lbl,fn){var b=document.createElement('button');b.type='button';b.innerHTML=pcIc(PCI[t]);b.setAttribute('aria-label',lbl);b.style.cssText='width:42px;height:40px;background:none;border:0;padding:0;cursor:pointer;outline:0;-webkit-tap-highlight-color:transparent';b.onclick=fn;bar.appendChild(b);return b}
-    var big=false,fold=false,sv=sh.style.paddingTop,sb=sh.style.paddingBottom,sa=sh.style.alignItems;
+    var big=false,fold=false,sv=sh.style.paddingTop,sb=sh.style.paddingBottom,sa=sh.style.alignItems,sh0=bx.style.height;
     var bEx=mk('ex','বড় করুন',function(){
       big=!big;
       if(fold)unfold();
       if(big){sv=sh.style.paddingTop;sh.style.paddingTop='12px';sh.style.alignItems='flex-start';bx.style.width='100%';bx.style.maxWidth='100%';bx.style.maxHeight='100%';bx.style.minHeight='92%';bEx.innerHTML=pcIc(PCI.sm)}
       else{sh.style.paddingTop=sv;bx.style.width='';bx.style.maxWidth='';bx.style.minHeight='';bEx.innerHTML=pcIc(PCI.ex)}
     });
-    function unfold(){fold=false;var k=bx.children,i;for(i=0;i<k.length;i++)if(k[i]!==hd)k[i].style.display='';bFo.innerHTML=pcIc(PCI.dn);bx.style.height='';sh.style.alignItems=sa;sh.style.paddingBottom=sb}
+    function unfold(){fold=false;var k=bx.children,i;for(i=0;i<k.length;i++)if(k[i]!==hd){k[i].style.display=k[i].getAttribute('data-pd')||'';k[i].removeAttribute('data-pd')}bFo.innerHTML=pcIc(PCI.dn);bx.style.height=sh0;sh.style.alignItems=sa;sh.style.paddingBottom=sb}
     var bFo=mk('dn','গুটিয়ে নিন',function(){
       if(fold){unfold();return}
       fold=true;var k=bx.children,i;
-      for(i=0;i<k.length;i++)if(k[i]!==hd)k[i].style.display='none';
+      for(i=0;i<k.length;i++)if(k[i]!==hd){k[i].setAttribute('data-pd',k[i].style.display||'');k[i].style.display='none'}
       bFo.innerHTML=pcIc(PCI.up);bx.style.minHeight='';bx.style.height='auto';
       sh.style.alignItems='flex-end';sh.style.paddingBottom='calc(14px + env(safe-area-inset-bottom,0px))';
     });
@@ -1133,6 +1133,7 @@ function open(html,after){$('box').style.cssText='';$('sheet').style.cssText='';
       var bx=$('box'),sh=$('sheet');
       sh.style.alignItems='flex-start';sh.style.paddingTop='150px';
       bx.style.borderRadius='16px';bx.style.background='rgba(48,70,62,.9)';bx.style.padding='14px';bx.style.boxShadow='0 10px 30px rgba(0,0,0,.45)';bx.style.backdropFilter='blur(6px)';bx.style.webkitBackdropFilter='blur(6px)';bx.style.maxHeight='100%';bx.style.overflowY='auto';
+      sh.style.paddingBottom='calc(14px + env(safe-area-inset-bottom,0px))';bx.style.height='100%';
       panelCtl(2);
     });
   }
