@@ -116,7 +116,7 @@ ul.tasks li.done::before{background:radial-gradient(circle,var(--cyan) 0 42%,tra
 </head><body><div class="app">
   <div class="hdr">
     <button class="sq nb" id="nbtn" aria-label="News"><i></i>LOG</button>
-    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v232</small></h1>
+    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v233</small></h1>
     <button class="sq" id="sq" aria-label="Settings">&#9881;</button>
   </div>
   <div class="row3">
@@ -702,6 +702,7 @@ if(!window.Android){
     try{clearTimeout(ND.nt)}catch(e){}
     window.__nlOn=false;window.__nlDirect=false;
     try{AndroidTTS.nativeLiveStop()}catch(e){}
+    setTimeout(micSweep,2000);setTimeout(micSweep,6000);
     GL.inT='';GL.outT='';
     try{$('lvlive').classList.remove('on')}catch(e){}
     if(was)$('spk').innerHTML='&bull; READY &bull;';
@@ -1946,7 +1947,7 @@ function open(html,after){$('box').style.cssText='';$('sheet').style.cssText='';
     GL.node=null;GL.src=null;GL.stream=null;GL.ac=null;GL.inT='';GL.outT='';GL.tryI=0;GL.rapid=0;
     $('lvlive').classList.remove('on');
     if(was)$('spk').innerHTML='&bull; READY &bull;';
-    setTimeout(micSweep,1500);setTimeout(micSweep,5000);
+    setTimeout(micSweep,2000);setTimeout(micSweep,6000);
   }
   /* v232: safety net. If no mic mode is on but a browser microphone is still open, close it */
   function micSweep(){
@@ -1954,6 +1955,11 @@ function open(html,after){$('box').style.cssText='';$('sheet').style.cssText='';
       if(GL.on||(typeof ND!=='undefined'&&ND.on))return;
       if(GL.stream){try{GL.stream.getTracks().forEach(function(t){t.stop()})}catch(e){}GL.stream=null;try{if(GL.node){GL.node.onaudioprocess=null;GL.node.disconnect()}}catch(e){}try{if(GL.ac)GL.ac.close()}catch(e){}GL.ac=null;GL.node=null;GL.src=null}
       if(typeof talk!=='undefined'&&!talk&&vad&&vad.stream&&!vad.starting){voiceStop()}
+    }catch(e){}
+    /* v233: the phone's own background microphone (started when LIVE was running while another app was open) must not stay on after LIVE is over */
+    try{
+      if(GL.on||(typeof ND!=='undefined'&&ND.on)||talk||window.__autoBg||window.__wasLive||window.__nlOn||window.__liveBg)return;
+      if(window.AndroidTTS&&AndroidTTS.micOk&&AndroidTTS.micOff&&AndroidTTS.micOk()){vad.native=false;AndroidTTS.micOff()}
     }catch(e){}
   }
   setInterval(micSweep,10000);
