@@ -116,7 +116,7 @@ ul.tasks li.done::before{background:radial-gradient(circle,var(--cyan) 0 42%,tra
 </head><body><div class="app">
   <div class="hdr">
     <button class="sq nb" id="nbtn" aria-label="News"><i></i>LOG</button>
-    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v231</small></h1>
+    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v232</small></h1>
     <button class="sq" id="sq" aria-label="Settings">&#9881;</button>
   </div>
   <div class="row3">
@@ -1309,8 +1309,13 @@ function open(html,after){$('box').style.cssText='';$('sheet').style.cssText='';
     return t}
   function glMic(){
     var AC=window.AudioContext||window.webkitAudioContext;
-    GL.ac=new AC();try{GL.ac.resume()}catch(e){}
+    /* v232: never leave an old microphone open, and never keep one that arrives after LIVE was stopped */
+    try{if(GL.stream)GL.stream.getTracks().forEach(function(t){t.stop()})}catch(e){}
+    try{if(GL.ac)GL.ac.close()}catch(e){}
+    var mtok=GL.micTok=(GL.micTok||0)+1;
+    var myAc=GL.ac=new AC();try{GL.ac.resume()}catch(e){}
     return navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}}).then(function(st){
+      if(GL.micTok!==mtok||!GL.on){try{st.getTracks().forEach(function(t){t.stop()})}catch(e){}try{myAc.close()}catch(e){}throw new Error('LIVE বন্ধ হয়ে গিয়েছিল')}
       GL.stream=st;GL.src=GL.ac.createMediaStreamSource(st);
       GL.node=GL.ac.createScriptProcessor(4096,1,1);
       GL.node.onaudioprocess=function(e){
@@ -1930,7 +1935,7 @@ function open(html,after){$('box').style.cssText='';$('sheet').style.cssText='';
     };
   }
   function glStop(){
-    var was=GL.on;GL.on=false;GL.ready=false;
+    var was=GL.on;GL.on=false;GL.ready=false;GL.micTok=(GL.micTok||0)+1;
     try{clearInterval(GL.wd)}catch(e){}GL.wd=0;
     try{if(GL.ws){var w=GL.ws;GL.ws=null;w.close()}}catch(e){}
     glFlush();
@@ -1941,7 +1946,17 @@ function open(html,after){$('box').style.cssText='';$('sheet').style.cssText='';
     GL.node=null;GL.src=null;GL.stream=null;GL.ac=null;GL.inT='';GL.outT='';GL.tryI=0;GL.rapid=0;
     $('lvlive').classList.remove('on');
     if(was)$('spk').innerHTML='&bull; READY &bull;';
+    setTimeout(micSweep,1500);setTimeout(micSweep,5000);
   }
+  /* v232: safety net. If no mic mode is on but a browser microphone is still open, close it */
+  function micSweep(){
+    try{
+      if(GL.on||(typeof ND!=='undefined'&&ND.on))return;
+      if(GL.stream){try{GL.stream.getTracks().forEach(function(t){t.stop()})}catch(e){}GL.stream=null;try{if(GL.node){GL.node.onaudioprocess=null;GL.node.disconnect()}}catch(e){}try{if(GL.ac)GL.ac.close()}catch(e){}GL.ac=null;GL.node=null;GL.src=null}
+      if(typeof talk!=='undefined'&&!talk&&vad&&vad.stream&&!vad.starting){voiceStop()}
+    }catch(e){}
+  }
+  setInterval(micSweep,10000);
 
   /* OFFLINE BANNER: no internet = mic stays closed, a quiet banner stays until the net is back */
   function offBlock(){offCheck();if(navigator.onLine===false){var b=document.getElementById('offb');if(b){b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit')}return true}return false}
@@ -2301,8 +2316,12 @@ function sensV(){try{return parseFloat(localStorage.getItem('ar_sens')||'0.7')}c
   }
   function vadStart(){
     var AC=window.AudioContext||window.webkitAudioContext;
-    vad.ac=new AC();try{vad.ac.resume()}catch(e){}
+    var vtok=vad.tok=(vad.tok||0)+1;
+    try{if(vad.stream)vad.stream.getTracks().forEach(function(t){t.stop()})}catch(e){}
+    try{if(vad.ac)vad.ac.close()}catch(e){}
+    var vAc=vad.ac=new AC();try{vad.ac.resume()}catch(e){}
     return navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}}).then(function(s){
+      if(vad.tok!==vtok){try{s.getTracks().forEach(function(t){t.stop()})}catch(e){}try{vAc.close()}catch(e){}throw new Error('মাইক বন্ধ হয়ে গিয়েছিল')}
       vad.stream=s;vad.src=vad.ac.createMediaStreamSource(s);
       vad.node=vad.ac.createScriptProcessor(2048,1,1);vad.node.onaudioprocess=onChunk;
       vad.src.connect(vad.node);vad.node.connect(vad.ac.destination);
@@ -2311,7 +2330,7 @@ function sensV(){try{return parseFloat(localStorage.getItem('ar_sens')||'0.7')}c
     });
   }
   function voiceStop(){
-    vad.busy=true;vad.rec=false;vad.buf=[];vad.pre=[];
+    vad.tok=(vad.tok||0)+1;vad.busy=true;vad.rec=false;vad.buf=[];vad.pre=[];
     try{if(vad.node){vad.node.onaudioprocess=null;vad.node.disconnect()}}catch(e){}
     try{if(vad.src)vad.src.disconnect()}catch(e){}
     try{if(vad.stream)vad.stream.getTracks().forEach(function(t){t.stop()})}catch(e){}
