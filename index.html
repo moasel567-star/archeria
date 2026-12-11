@@ -116,7 +116,7 @@ ul.tasks li.done::before{background:radial-gradient(circle,var(--cyan) 0 42%,tra
 </head><body><div class="app">
   <div class="hdr">
     <button class="sq nb" id="nbtn" aria-label="News"><i></i>LOG</button>
-    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v233</small></h1>
+    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v234</small></h1>
     <button class="sq" id="sq" aria-label="Settings">&#9881;</button>
   </div>
   <div class="row3">
@@ -540,6 +540,7 @@ if(!window.Android){
       window.__waPend={name:wx2.name,video:wx2.video,at:Date.now()};
       return{t:wx2.name+'-কে WhatsApp-এ '+(wx2.video?'ভিডিও ':'')+'কল করব? "হ্যাঁ" বলুন, না চাইলে "না" বলুন।'};
     }
+    if(!/whatsapp|হোয়াটসঅ্যাপ/.test(s))return{t:'বস, সিমে কল আর মেসেজ বন্ধ আছে। WhatsApp-এ করতে পারি।'};/* v234: SIM call/SMS off */
     var g2=guard();if(g2)return g2;
     var nm2=findContact(s),num=null,label=nm2;
     var dm=bn2en(q).match(/(\+?\d[\d\s\-]{7,}\d)/);
@@ -551,9 +552,9 @@ if(!window.Android){
       var rx=new RegExp('^'+(nm2?nm2.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'):'x@@')+'\\s*(?:কে|ke)?\\s*','i');
       body=body.replace(rx,'').trim();for(var z=0;z<3;z++)body=body.replace(/^(?:কে|ke|এ|-এ)(?=\s|$)\s*/i,'').trim();
       if(viaWA)return{t:label+'কে WhatsApp-এ মেসেজ লেখা তৈরি। নিচের বাটন চেপে Send দিন।',app:{n:'WhatsApp',u:'whatsapp://send?phone='+intl(num)+'&text='+encodeURIComponent(body),direct:true,lbl:'WhatsApp-এ পাঠান ▶'}};
-      return{t:label+'কে মেসেজ তৈরি'+(body?': '+body:'')+'। নিচের বাটন চেপে Send দিন।',app:{n:'SMS',u:'sms:'+cleanNum(num)+(body?'?body='+encodeURIComponent(body):''),direct:true,lbl:'মেসেজ পাঠান ▶'}};
+      return{t:'বস, সিমে কল আর মেসেজ বন্ধ আছে। WhatsApp-এ করতে পারি।'};/* v234: SIM SMS off */
     }
-    return{t:label+'কে ফোন করছি। নিচের সবুজ বাটন চাপুন।',app:{n:'Call',u:'tel:'+cleanNum(num),direct:true,lbl:'📞 '+label+'কে ফোন করুন ▶'}};
+    return{t:'বস, সিমে কল আর মেসেজ বন্ধ আছে। WhatsApp-এ করতে পারি।'};/* v234: SIM call off */
   }
 
   function ytKey(){try{return (localStorage.getItem('ar_ytkey')||'').trim()}catch(e){return ''}}
@@ -780,7 +781,7 @@ if(!window.Android){
       }
     }catch(e){}
   };
-  function goUrlNow(u){try{if(!nlGo()&&!(GL.on&&!bgModeOn()))prepBg()}catch(e){}try{if(window.AndroidTTS&&AndroidTTS.openUrl)AndroidTTS.openUrl(u);else location.href=u}catch(e){}}
+  function goUrlNow(u){if(/^\s*(?:tel|sms|smsto|mms|mmsto):/i.test(String(u||'')))return;/* v234: SIM call/SMS off */try{if(!nlGo()&&!(GL.on&&!bgModeOn()))prepBg()}catch(e){}try{if(window.AndroidTTS&&AndroidTTS.openUrl)AndroidTTS.openUrl(u);else location.href=u}catch(e){}}
   /* in an in-app LIVE talk: let Archer finish saying "opening ..." first, then open the app (so the sentence is not cut) */
   function goUrl(u){
     try{
@@ -1807,7 +1808,8 @@ function open(html,after){$('box').style.cssText='';$('sheet').style.cssText='';
         if(mu)return 'Tell him in one short simple Bangla sentence, nothing more: "'+mu.t+'"';
         return 'The message could not start. Say one short Bangla sentence that it did not work. Do not pretend it worked.';
       }
-      if(name==='call_contact'||name==='send_sms'){
+      if(name==='call_contact'||name==='send_sms'){return 'SIM phone calls and SMS are turned off by the owner. Do not try again. Tell him in one short simple Bangla sentence, nothing more: "বস, সিমে কল আর মেসেজ বন্ধ আছে। WhatsApp-এ করতে পারি।"'}
+      if(false){
         var g3=guard();if(g3)return g3.t||'locked';
         var who=String(args&&args.who||'').trim(),num=null,label=who;
         var dg=bn2en(who).match(/\+?\d[\d\s\-]{6,}\d/);
