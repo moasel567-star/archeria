@@ -116,7 +116,7 @@ ul.tasks li.done::before{background:radial-gradient(circle,var(--cyan) 0 42%,tra
 </head><body><div class="app">
   <div class="hdr">
     <button class="sq nb" id="nbtn" aria-label="News"><i></i>LOG</button>
-    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v240</small></h1>
+    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v241</small></h1>
     <button class="sq" id="sq" aria-label="Settings">&#9881;</button>
   </div>
   <div class="row3">
@@ -1975,11 +1975,27 @@ function open(html,after){$('box').style.cssText='';$('sheet').style.cssText='';
     }catch(e){}
     /* v233: the phone's own background microphone (started when LIVE was running while another app was open) must not stay on after LIVE is over */
     try{
-      if(GL.on||(typeof ND!=='undefined'&&ND.on)||talk||window.__autoBg||window.__wasLive||window.__nlOn||window.__liveBg)return;
+      if(GL.on||(typeof ND!=='undefined'&&ND.on)||talk||window.__nlOn)return;
+      if(document.hidden&&(window.__autoBg||window.__wasLive||window.__liveBg))return;
+      window.__autoBg=false;window.__wasLive=false;window.__liveBg=false;/* v241: stale flags while the app is open must not keep the mic on */
       if(window.AndroidTTS&&AndroidTTS.micOk&&AndroidTTS.micOff&&AndroidTTS.micOk()){vad.native=false;AndroidTTS.micOff()}
     }catch(e){}
   }
   setInterval(micSweep,10000);
+  /* v241: the user pressed STOP or ended LIVE: forget every background flag and close every microphone */
+  function hardMicOff(){
+    try{
+      window.__autoBg=false;window.__wasLive=false;window.__liveBg=false;window.__nlOn=false;window.__nlDirect=false;
+      try{clearInterval(window.__liveBgT)}catch(e){}
+      vad.native=false;
+      var A=window.AndroidTTS;
+      if(A){
+        if(A.allMicOff)A.allMicOff();
+        else{try{A.nativeLiveStop&&A.nativeLiveStop()}catch(e){}try{A.srStop&&A.srStop()}catch(e){}try{A.micOff&&A.micOff()}catch(e){}}
+      }
+      micSweep();
+    }catch(e){}
+  }
 
   /* OFFLINE BANNER: no internet = mic stays closed, a quiet banner stays until the net is back */
   function offBlock(){offCheck();if(navigator.onLine===false){var b=document.getElementById('offb');if(b){b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit')}return true}return false}
@@ -2038,8 +2054,8 @@ function open(html,after){$('box').style.cssText='';$('sheet').style.cssText='';
       toast('LIVE শুরু হয়নি: '+m);glStop();
     });
   }
-  $('lvlive').onclick=function(){if(ND.on){nlDirectStop();return}if(!ND.on&&!GL.on&&offBlock())return;if(directOK()&&!GL.on){nlDirectStart();return}glStart()};
-  $('stop').addEventListener('click',function(){if(GL.on)glStop();if(ND.on)nlDirectStop()});
+  $('lvlive').onclick=function(){var wasOn=ND.on||GL.on;if(ND.on){nlDirectStop();setTimeout(hardMicOff,400);return}if(!ND.on&&!GL.on&&offBlock())return;if(directOK()&&!GL.on){nlDirectStart();return}glStart();if(wasOn)setTimeout(hardMicOff,400)};
+  $('stop').addEventListener('click',function(){if(GL.on)glStop();if(ND.on)nlDirectStop();setTimeout(hardMicOff,400)});
 
   function pSetting(){
     var A=window.Android;
