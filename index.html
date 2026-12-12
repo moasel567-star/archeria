@@ -116,7 +116,7 @@ ul.tasks li.done::before{background:radial-gradient(circle,var(--cyan) 0 42%,tra
 </head><body><div class="app">
   <div class="hdr">
     <button class="sq nb" id="nbtn" aria-label="News"><i></i>LOG</button>
-    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v239</small></h1>
+    <h1><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 21h18z" fill="#1fe86b"/><rect x="8" y="12.5" width="8" height="4" rx="2" fill="#031006"/></svg>ARCHER AI<small>v240</small></h1>
     <button class="sq" id="sq" aria-label="Settings">&#9881;</button>
   </div>
   <div class="row3">
@@ -1058,6 +1058,7 @@ function open(html,after){$('box').style.cssText='';$('sheet').style.cssText='';
   function dayNow(){var d=new Date(),h=d.getHours(),m=d.getMinutes(),hh=(h<10?'0':'')+h+':'+(m<10?'0':'')+m,en,bn;
     if(h<5){en='a gentle late-night greeting (no Good Morning)';bn='গভীর রাত'}else if(h<12){en='Good Morning';bn='সকাল'}else if(h<17){en='Good Afternoon';bn=h<15?'দুপুর':'বিকেল'}else if(h<21){en='Good Evening';bn='সন্ধ্যা'}else{en='Good Night / a late-evening greeting';bn='রাত'}
     return hh+' (24-hour clock, Bangladesh time), '+d.toDateString()+'. Part of the day: '+bn+'. The correct English greeting for now is: '+en}
+  window.onFeed=function(id,t){var f=window.__feedCb&&window.__feedCb[id];if(f){delete window.__feedCb[id];f(t)}};/* v240 */
   function newsRss(topic,kw){
     kw=(kw||[]).map(function(x){return String(x||'').toLowerCase().trim()}).filter(function(x){return x.length>1}).slice(0,14);
     var q=String(topic||'top news').replace(/\(.*?\)/g,'').trim()||'top news',lq=q.toLowerCase();
@@ -1068,10 +1069,22 @@ function open(html,after){$('box').style.cssText='';$('sheet').style.cssText='';
     if(/\bai\b|artificial|openai|gemini|chatgpt|anthropic|এআই|কৃত্রিম|technology|tech\b|প্রযুক্তি/i.test(q))feeds=['https://techcrunch.com/category/artificial-intelligence/feed/','https://www.theverge.com/rss/ai-artificial-intelligence/index.xml',gs];
     else if(/cricket|ক্রিকেট/i.test(q))feeds=['https://feeds.bbci.co.uk/sport/cricket/rss.xml',gs];
     else if(/sport|football|খেলা|ফুটবল/i.test(q))feeds=['https://feeds.bbci.co.uk/sport/rss.xml',gs];
+    else if(!kw.length&&/^(latest |top |breaking |today'?s? )*(news|headlines)( today| now)?$/i.test(lq.trim()))feeds=[gtop,'https://feeds.bbci.co.uk/bengali/rss.xml','https://feeds.bbci.co.uk/news/world/rss.xml'];/* v240: Bangladesh first */
     else if(bn)feeds=[gtop,'https://feeds.bbci.co.uk/bengali/rss.xml',gs];
     else feeds=[gs,'https://feeds.bbci.co.uk/news/world/rss.xml',gtop];
     window.__newsErr=[];
-    function one(u,k){
+    /* v240: the app downloads the feed directly (no middle service, no daily limit) */
+    function natOk(){try{return !!(window.AndroidTTS&&AndroidTTS.hasFeed&&AndroidTTS.hasFeed())}catch(e){return false}}
+    function natGet(u){return new Promise(function(res){
+      var id='f'+Math.random().toString(36).slice(2);window.__feedCb=window.__feedCb||{};window.__feedCb[id]=res;
+      try{AndroidTTS.fetchFeed(id,u)}catch(e){delete window.__feedCb[id];res('');return}
+      setTimeout(function(){if(window.__feedCb[id]){delete window.__feedCb[id];res('')}},7000)})}
+    function natParse(t){var out=[];try{if(!t)return out;var d=new DOMParser().parseFromString(t,'text/xml');var its=d.querySelectorAll('item');
+      for(var i=0;i<its.length&&out.length<8;i++){var it=its[i];function g(n){var e=it.getElementsByTagName(n)[0];return e?String(e.textContent||''):''}
+        var tt=g('title').trim();if(!tt)continue;var sn=g('description').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim();if(sn.slice(0,40)===tt.slice(0,40))sn='';
+        out.push({t:tt,u:g('link').trim(),s:sn.slice(0,170),d:g('pubDate').trim().slice(0,16)})}}catch(e){}return out}
+    function one(u,k){if(!natOk())return oneR(u,k);return natGet(u).then(function(t){var it=natParse(t);return it.length?it:oneR(u,k)})}
+    function oneR(u,k){
       var f=fetch('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(u)).then(function(r){return r.json()}).then(function(j){
         if(!j||j.status!=='ok'||!j.items||!j.items.length){window.__newsErr.push((k+1)+': '+String(j&&j.message||'খালি'));return[]}
         return j.items.slice(0,8).map(function(it){var sn=String(it.description||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim();var tt=String(it.title||'').trim();if(sn.slice(0,40)===tt.slice(0,40))sn='';return{t:tt,u:it.link,s:sn.slice(0,170),d:String(it.pubDate||'').slice(0,16)}});
@@ -1399,7 +1412,7 @@ function open(html,after){$('box').style.cssText='';$('sheet').style.cssText='';
     if(!glKey())return Promise.reject(new Error('আগে Settings-এ Gemini key বসান'));
     return agGem1('gemini-flash-latest',prompt,o).catch(function(e){
       if(/সময় শেষ/.test(String(e&&e.message)))throw e;
-      return agGem1('gemini-2.5-flash',prompt,o);
+      return agGem1('gemini-flash-lite-latest',prompt,o);/* v240: old model name is closed */
     });
   }
   function agJson(t){
